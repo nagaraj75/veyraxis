@@ -256,6 +256,8 @@ const S = {
   editingAgent:null,
   creatingAgent:false,
   editingPolicy:null,
+  slideIdx:0,
+  deckMode:'present',
   loaded:false
 };
 
@@ -325,6 +327,7 @@ const NAV = [
   {id:'timeline',label:'Run Timeline',hint:'Audit and evidence'},
   {id:'metrics',label:'Metrics',hint:'Outcomes and cost'},
   {id:'integrations',label:'Integrations',hint:'Connectors & LLM'},
+  {id:'demo',label:'Demo & Deck',hint:'MVP demo & 15 slides'},
   {id:'limits',label:'Scope & Limits',hint:'Residual risk'}
 ];
 
@@ -336,8 +339,27 @@ const TITLES = {
   timeline:['Run Timeline','Reconstruct any run from the audit record alone: plan, tools, policy decisions, approvals, cost.'],
   metrics:['Metrics','Outcomes, control, cost and latency. Not agent count.'],
   integrations:['Integrations','Scoped enterprise connectors, secret references, circuit breakers, and LLM provider adapters.'],
+  demo:['Demo & Stakeholder Deck','Mandatory MVP demonstration walkthrough, executive 15-slide narrative, and platform visuals.'],
   limits:['Scope & Limits','What this platform does not do. Read before presenting it.']
 };
+
+const SLIDES = [
+  { n:1, title:'Adaptive Agent Orchestration & Governance Platform', sub:'Building the control plane for intelligent enterprise execution', key:'We are enabling enterprises to move from rigid automation and uncontrolled AI toward governed adaptive intelligence.', narrative:'AI agents are becoming capable of performing complex business tasks, but enterprises need more than intelligence. They need control, reliability, accountability, and the ability to operate at scale. Our platform combines adaptive AI execution with enterprise governance.', img:'Adaptive Agent Orchestration & Governance Platform.jpeg' },
+  { n:2, title:'The Fundamental Industry Problem', sub:'Traditional workflows are rigid. Autonomous agents are difficult to govern.', key:'Traditional workflows offer predictability but struggle with ambiguity. Autonomous agents can adapt, but introduce challenges around reliability, coordination, security, and control.', narrative:'The industry is currently choosing between predefined execution and intelligent autonomy. Neither approach alone solves the enterprise problem. We need a model that preserves mandatory controls while allowing intelligence to adapt execution dynamically.', img:'The Fundamental Industry Problem.jpeg' },
+  { n:3, title:'Enterprise AI Adoption Challenges', sub:'The gap between AI capability and production readiness', key:'Key challenges include unreliable outputs, complex agent coordination, limited explainability, prompt injection, integration complexity, poor recovery, unpredictable costs, and governance gaps.', narrative:'A successful AI demonstration does not automatically become a production-ready enterprise solution. Organizations must manage reliability, permissions, business impact, observability, and recovery throughout the execution lifecycle.', img:'Enterprise AI Adoption Challenges.jpeg' },
+  { n:4, title:'Our Product Vision', sub:'Define the objective. Set the boundaries. Let AI determine the execution strategy.', key:'A general-purpose enterprise platform for designing, deploying, governing, and monitoring adaptive multi-agent workflows.', narrative:'We are building a platform that allows teams to define what must remain controlled while agents dynamically determine how best to accomplish the objective. The platform governs the execution rather than forcing every possible task into a predefined sequence.', img:'Our Product Vision.jpeg' },
+  { n:5, title:'The Platform Operating Model', sub:'Three layers of intelligent enterprise execution', key:'Governance and Guardrails \u2192 Adaptive Orchestration \u2192 Agent Intelligence, with verification and observability across the execution lifecycle.', narrative:'The governance layer defines boundaries. The orchestration layer coordinates execution and manages state. The intelligence layer performs reasoning, task planning, delegation, and specialized work. These layers remain separate so that agents cannot override the platform\'s governing controls.', img:'The Platform Operating Model.jpeg' },
+  { n:6, title:'Configurable Autonomy', sub:'Different workflows require different levels of freedom.', key:'Strict, guided, adaptive, and exploratory modes allow autonomy to be configured at workflow and stage level.', narrative:'A regulated financial process may require strict execution. Research and analysis may benefit from more dynamic planning. We will not force a single autonomy model across the enterprise. Teams will choose the appropriate level while mandatory security and governance controls remain effective.', img:'Configurable Autonomy.jpeg' },
+  { n:7, title:'Multi-Agent Collaboration', sub:'Specialized agents work together under a governed orchestrator.', key:'Planner, supervisor, specialist, verifier, and recovery roles enable modular collaboration and task delegation.', narrative:'Rather than relying on one overloaded agent, we can assign specialized capabilities. The planner decomposes the objective, specialist agents perform tasks, the verifier checks results, and the orchestrator coordinates execution and enforces boundaries.', img:'Multi-Agent Collaboration.jpeg' },
+  { n:8, title:'Visual Workflow Studio', sub:'Design the business process without hardcoding every execution detail.', key:'A visual canvas combines fixed stages, adaptive nodes, agent delegation, tools, verification, approvals, and recovery.', narrative:'Business owners and developers can define objectives, constraints, and critical milestones visually. The platform can then generate execution plans inside adaptive stages. This reduces workflow design overhead while preserving the business structure.', img:'Visual Workflow Studio.jpeg' },
+  { n:9, title:'Enterprise Governance', sub:'Autonomy never overrides authorization.', key:'Centralized policy enforcement, least privilege, execution budgets, approval requirements, risk classification, and audit.', narrative:'Agents may reason and propose plans, but the platform remains authoritative. It can reject unauthorized actions, enforce business constraints, restrict tool access, and require approval before high-risk operations. This is essential for enterprise adoption.', img:'Enterprise Governance.jpeg' },
+  { n:10, title:'Execution Transparency', sub:'Every workflow should be observable, recoverable, and accountable.', key:'Live status, task dependencies, agent activity, tool calls, plan changes, retries, costs, validation, and approval history.', narrative:'We need to know not just whether a workflow succeeded, but what it did, which agents participated, what tools were invoked, where the plan changed, and why execution was paused or recovered. This makes AI operations manageable rather than opaque.', img:'Execution Transparency.jpeg' },
+  { n:11, title:'Initial Business Use Case', sub:'Adaptive IT remediation', key:'Diagnose \u2192 Investigate \u2192 Plan \u2192 Validate \u2192 Approve \u2192 Remediate \u2192 Verify \u2192 Report.', narrative:'An IT incident may have multiple possible causes. A rigid workflow requires predefined paths. Our platform allows agents to investigate dynamically, delegate to specialists, adapt when evidence changes, and select approved corrective actions. Risky changes still require approval and independent verification.', img:'AIagentflow.jpeg' },
+  { n:12, title:'Business Value', sub:'Move from isolated AI experiments to measurable enterprise execution.', key:'Reduced manual effort, faster workflow creation, improved exception handling, reusable intelligence, operational consistency, and measurable cost efficiency.', narrative:'Our success will not be measured by the number of agents deployed. It will be measured by completed business outcomes, reduced manual intervention, execution reliability, operational efficiency, and cost per successful outcome.', img:'benefitsofAi.jpeg' },
+  { n:13, title:'Product Roadmap', sub:'Prove the core capability first. Expand systematically.', key:'Foundation \u2192 Enterprise Readiness \u2192 Advanced Orchestration \u2192 Intelligent Optimization.', narrative:'The MVP focuses on bounded adaptive execution, governance, verification, state management, and monitoring. Enterprise deployment, advanced agent collaboration, and optimization follow after the core operating model is validated.', img:'threeagentic.jpeg' },
+  { n:14, title:'Measuring Success', sub:'Reliability, control, and business value are our primary KPIs.', key:'Workflow success, recovery, policy compliance, verification effectiveness, human intervention, execution cost, latency, and business outcomes.', narrative:'We will evaluate the platform using business-specific acceptance criteria. A production workflow must demonstrate reliability, controlled behavior, measurable quality, recovery capability, and acceptable cost before it is deployed broadly.', img:'AiOperationsDashboard.jpeg' },
+  { n:15, title:'Strategic Decision', sub:'Approve a focused MVP to validate governed adaptive orchestration.', key:'Align on product positioning, validate the initial business use case, establish governance ownership, and authorize a controlled product discovery and pilot.', narrative:'The proposed next step is not unrestricted agent autonomy. It is a controlled demonstration that an agent can adapt execution while the platform retains authority over policies, permissions, approvals, recovery, and evidence. That is the foundation for a scalable enterprise product.', img:'assets/veyraxis-banner.jpg' }
+];
 
 function renderNav(){
   $('nav').innerHTML = '<div class="nav-sec"><span>Control plane</span>' +
@@ -1352,6 +1374,169 @@ function viewIntegrations(){
 }
 
 /* =========================================================
+   VIEW: DEMO & STAKEHOLDER DECK
+   ========================================================= */
+const imgUrl = name => '/' + name.split('/').map(encodeURIComponent).join('/');
+
+function mvpDemoChecklist(run){
+  const ev = (run && run.events) || [];
+  const has = (fn) => !!run && fn(run, ev);
+  return [
+    ['Workflow receives business objective', has(r=>Boolean(r.goal))],
+    ['Planner dynamically creates structured plan', has(r=>(r.originalPlan||[]).length>0)],
+    ['Platform validates plan against constraints', has((_,e)=>e.some(x=>x.type==='plan'))],
+    ['Planner delegates diagnostic tasks to approved agents', has(r=>r.plan.some(t=>t.stage==='diagnosis'&&t.status==='done'))],
+    ['Diagnostic task detects incomplete evidence', has(r=>r.adaptedDiagnosis || r.incompleteEvidence)],
+    ['Planner adapts plan within envelope & requests follow-up', has(r=>(r.planHistory||[]).length>0)],
+    ['Specialist agents return results & resolve conflicts', has(r=>(r.handoffs||[]).length>0 && ((r.conflicts||[]).length>0 || r.status==='done'))],
+    ['Policy engine evaluates proposed candidates', has((_,e)=>e.some(x=>x.stage==='policy'&&x.type==='policy'))],
+    ['High-risk action paused for human approval', has(r=>r.status==='awaiting_approval'||Boolean(r.approved))],
+    ['Authorized action executes with validation & receipt', has(r=>(r.actionValidations||[]).length>0)],
+    ['Outcome independently verified (rubric)', has(r=>Boolean(r.verification && r.verification.score===100))],
+    ['Execution records, evidence & report available', has(r=>r.status==='done' && r.evidence.length>0)]
+  ];
+}
+
+function viewDemo(){
+  const sl = SLIDES[S.slideIdx] || SLIDES[0];
+  const demoRun = S.current || S.runs.slice().reverse().find(r=>r.adaptedDiagnosis || (r.planHistory&&r.planHistory.length)) || S.runs[S.runs.length-1] || null;
+  const steps = mvpDemoChecklist(demoRun);
+  const doneCount = steps.filter(([,ok])=>ok).length;
+  return `<div class="stack">
+    <div class="card" style="overflow:hidden">
+      <div style="position:relative;height:150px;background:#0d1117;overflow:hidden">
+        <img src="${imgUrl('assets/veyraxis-banner.jpg')}" alt="VEYRAXIS Control Plane" style="width:100%;height:100%;object-fit:cover;opacity:.55;display:block">
+        <div style="position:absolute;inset:0;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;background:linear-gradient(90deg,rgba(13,17,23,.92),rgba(13,17,23,.45))">
+          <div style="display:flex;align-items:center;gap:14px">
+            <img src="${imgUrl('VEYRAxis Autonomous Shield Logo.png')}" alt="VEYRAXIS Shield" style="width:64px;height:64px;border-radius:10px;object-fit:cover;border:1px solid rgba(255,255,255,.2)">
+            <div style="color:#fff">
+              <div style="font-size:16px;font-weight:600">VEYRAXIS — Control Plane for Intelligent Enterprise Execution</div>
+              <div class="tiny" style="color:#cbd5e1;margin-top:3px">Define the objective. Set the boundaries. Let AI determine execution strategy within enforced guardrails.</div>
+            </div>
+          </div>
+          <div class="row" style="gap:8px;flex-shrink:0">
+            <button class="btn primary" data-act="launch-mvp-demo" ${can('run:execute')?'':'disabled'}>Launch Live MVP Demo</button>
+            ${demoRun?`<button class="btn" data-open="${esc(demoRun.id)}">Inspect ${esc(demoRun.id)}</button>`:''}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2" style="grid-template-columns:1.05fr .95fr;align-items:start">
+      <div class="card">
+        <div class="card-h">
+          <h2>Mandatory MVP Demonstration (12-step gate)</h2>
+          <span class="pill ${doneCount===12?'green':'blue'}">${doneCount}/12 verified${demoRun?' \u00b7 '+esc(demoRun.id):''}</span>
+        </div>
+        <div class="card-b">
+          ${steps.map(([label,ok],idx)=>`
+            <div class="check ${ok?'on':'off'}">
+              <span class="cb">${ok?'\u2713':(idx+1)}</span>
+              <span class="ct">${esc(label)}</span>
+            </div>`).join('')}
+        </div>
+        <div class="card-f">
+          <button class="btn sm primary" data-act="launch-mvp-demo" ${can('run:execute')?'':'disabled'}>Run Adaptive Demo</button>
+          <span class="tiny faint">Executes incomplete diagnostic evidence \u2192 bounded adaptation \u2192 conflict resolution \u2192 human approval \u2192 verification.</span>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="card">
+          <div class="card-h"><h2>Adaptive IT Remediation Flow</h2><span class="tiny muted">Use case visual</span></div>
+          <div class="card-b" style="padding:10px">
+            <img src="${imgUrl('AIagentflow.jpeg')}" alt="AI Agent Flow" style="width:100%;max-height:220px;object-fit:cover;border-radius:6px;display:block">
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>Platform Architecture Poster</h2><span class="tiny muted">Governance \u2192 Orchestration \u2192 Intelligence</span></div>
+          <div class="card-b" style="padding:10px">
+            <img src="${imgUrl('Neon AI Governance Platform Poster.png')}" alt="AI Governance Platform Poster" style="width:100%;max-height:260px;object-fit:contain;background:#0d1117;border-radius:6px;display:block">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">
+        <h2>Executive Product Strategy Deck (${SLIDES.length} Slides)</h2>
+        <div class="row" style="gap:6px">
+          <button class="btn sm ${S.deckMode==='present'?'primary':''}" data-deck-mode="present">Slide view</button>
+          <button class="btn sm ${S.deckMode==='grid'?'primary':''}" data-deck-mode="grid">All 15 slides</button>
+          ${S.deckMode==='present'?`
+            <button class="btn sm" data-slide="${Math.max(0,S.slideIdx-1)}" ${S.slideIdx===0?'disabled':''}>\u2190 Prev</button>
+            <span class="tiny mono">Slide ${sl.n} / ${SLIDES.length}</span>
+            <button class="btn sm" data-slide="${Math.min(SLIDES.length-1,S.slideIdx+1)}" ${S.slideIdx===SLIDES.length-1?'disabled':''}>Next \u2192</button>
+          `:''}
+        </div>
+      </div>
+      ${S.deckMode==='grid'?`
+      <div class="card-b" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+        ${SLIDES.map((s,i)=>`
+          <div style="border:1px solid ${i===S.slideIdx?'var(--accent)':'var(--line)'};border-radius:7px;overflow:hidden;background:#fff;cursor:pointer" data-slide-card="${i}">
+            <img src="${imgUrl(s.img)}" alt="${esc(s.title)}" style="width:100%;height:140px;object-fit:cover;background:#0d1117;display:block">
+            <div style="padding:10px">
+              <div class="tiny faint mono">Slide ${s.n}</div>
+              <div class="tiny" style="font-weight:600;margin-top:2px">${esc(s.title)}</div>
+              <div class="tiny muted" style="margin-top:2px">${esc(s.sub)}</div>
+              <button class="btn sm" style="margin-top:8px" data-slide="${i}">Open slide</button>
+            </div>
+          </div>`).join('')}
+      </div>`:`
+      <div class="card-b stack">
+        <div class="grid2" style="grid-template-columns:1.15fr .85fr;align-items:start;gap:20px">
+          <div style="background:#0d1117;border-radius:8px;overflow:hidden;border:1px solid var(--line)">
+            <img src="${imgUrl(sl.img)}" alt="${esc(sl.title)}" style="width:100%;max-height:380px;object-fit:contain;display:block">
+          </div>
+          <div class="stack">
+            <div>
+              <span class="pill blue">Slide ${sl.n} of ${SLIDES.length}</span>
+              <h3 style="font-size:17px;margin-top:8px">${esc(sl.title)}</h3>
+              <div class="tiny muted" style="margin-top:4px;font-size:13px">${esc(sl.sub)}</div>
+            </div>
+            <div class="note">
+              <div class="sec-label">Key message</div>
+              <div>${esc(sl.key)}</div>
+            </div>
+            <div style="padding:12px;border:1px solid var(--line);border-radius:7px;background:#fbfbfc">
+              <div class="sec-label">Speaker narrative</div>
+              <div class="tiny" style="line-height:1.6;color:var(--ink2)">${esc(sl.narrative)}</div>
+            </div>
+          </div>
+        </div>
+        <div class="row" style="flex-wrap:wrap;gap:4px;padding-top:8px;border-top:1px solid var(--line2)">
+          ${SLIDES.map((s,i)=>`<button class="btn sm ${i===S.slideIdx?'primary':'ghost'}" data-slide="${i}">${s.n}</button>`).join('')}
+        </div>
+      </div>`}
+    </div>
+
+    <div class="grid2" style="align-items:start">
+      <div class="card">
+        <div class="card-h"><h2>Three Agentic Orchestration Patterns</h2><span class="tiny muted">Autonomy vs Control spectrum</span></div>
+        <div class="card-b" style="padding:10px">
+          <img src="${imgUrl('threeagentic.jpeg')}" alt="Three Agentic Orchestration Patterns" style="width:100%;border-radius:6px;display:block">
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Recommended Product Direction</h2><span class="tiny muted">5 strategic decisions</span></div>
+        <div class="scroll-x">
+          <table>
+            <thead><tr><th>Decision</th><th>Recommendation</th></tr></thead>
+            <tbody>
+              <tr><td class="tiny" style="font-weight:500">Product category</td><td class="tiny muted">Enterprise Adaptive Agent Orchestration Platform</td></tr>
+              <tr><td class="tiny" style="font-weight:500">Workflow model</td><td class="tiny muted">Hybrid deterministic + adaptive</td></tr>
+              <tr><td class="tiny" style="font-weight:500">Agent autonomy</td><td class="tiny muted">Configurable, bounded, risk-aware</td></tr>
+              <tr><td class="tiny" style="font-weight:500">Governance</td><td class="tiny muted">Platform-enforced, independent of agents</td></tr>
+              <tr><td class="tiny" style="font-weight:500">MVP gate</td><td class="tiny muted">End-to-end adaptive workflow demonstrating control, recovery, verification, and observability</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* =========================================================
    VIEW: LIMITS
    ========================================================= */
 function viewLimits(){
@@ -1424,7 +1609,7 @@ function render(){
       </div>`:''}
     </div>
     ${badge}`;
-  const views = {run:viewRun,studio:viewStudio,registry:viewRegistry,policy:viewPolicy,timeline:viewTimeline,metrics:viewMetrics,integrations:viewIntegrations,limits:viewLimits};
+  const views = {run:viewRun,studio:viewStudio,registry:viewRegistry,policy:viewPolicy,timeline:viewTimeline,metrics:viewMetrics,integrations:viewIntegrations,demo:viewDemo,limits:viewLimits};
   $('view').innerHTML = views[S.view]();
   const feed = $('feed'); if(feed) feed.scrollTop = feed.scrollHeight;
 }
@@ -1605,7 +1790,16 @@ document.addEventListener('click',async e=>{
       render(); return;
     }
 
+    if(b.dataset.slide!==undefined){ S.slideIdx=Number(b.dataset.slide)||0; S.deckMode='present'; render(); return; }
+    if(b.dataset.deckMode){ S.deckMode=b.dataset.deckMode; render(); return; }
+
     const act=b.dataset.act;
+    if(act==='launch-mvp-demo'){
+      await api('POST','/api/runs',{goal:S.workflow.goal,incompleteEvidence:true});
+      S.view='run';
+      toast('MVP Demo started \u2014 step or auto-run to watch bounded adaptation & approval gate');
+      render(); return;
+    }
     if(act==='run-tests'){
       const data = await api('POST','/api/tests/run');
       const passed = data.results.filter(r=>r.pass).length;
