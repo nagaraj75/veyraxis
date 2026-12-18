@@ -5,6 +5,7 @@
   "description": "Interactive control-plane prototype: bounded adaptive agent orchestration and governance.",
   "scripts": {
     "dev": "node server.js",
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test test/engine.test.js"
   }
 }

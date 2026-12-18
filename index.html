@@ -239,11 +239,14 @@ const S = {
   runs:[],
   notifications:[],
   testCases:[],
+  testBaseline:null,
+  lastTestComparison:null,
   connectors:[],
   metricVer:'all',
   metricWindow:'all',
   showNotifs:false,
   users:[],
+  roles:{},
   currentUser:null,
   userId: localStorage.getItem('ao_user') || 'a.okafor@ops',
   current:null,
@@ -283,8 +286,11 @@ function applyServerState(data){
   S.runs = st.runs || [];
   S.notifications = st.notifications || [];
   S.testCases = st.testCases || [];
+  S.testBaseline = st.testBaseline || null;
+  if(data.comparison !== undefined) S.lastTestComparison = data.comparison;
   S.connectors = st.connectors || [];
   if(data.users) S.users = data.users;
+  if(data.roles) S.roles = data.roles;
   if(data.currentUser) S.currentUser = data.currentUser;
   if(data.run){
     S.current = S.runs.find(r=>r.id===data.run.id) || data.run;
@@ -390,8 +396,9 @@ function runStart(){
         </div>
         <div class="note">Policy is evaluated by the platform before any tool call. An action the policy engine denies cannot be approved, escalated around, or talked past by an agent.</div>
       </div>
-      <div class="card-f">
+      <div class="card-f" style="flex-wrap:wrap">
         <button class="btn primary" data-act="start" ${can('run:execute')?'':'disabled title="Requires run:execute permission"'}>Start run</button>
+        <button class="btn" data-act="start-adapt" ${can('run:execute')?'':'disabled title="Requires run:execute permission"'}>Start MVP demo (incomplete evidence)</button>
         <button class="btn" data-act="start-fail" ${can('run:execute')?'':'disabled title="Requires run:execute permission"'}>Start run with injected failure</button>
       </div>
     </div>
@@ -411,6 +418,33 @@ function runStart(){
             </tr>`).join('')}
           </tbody>
         </table>
+      </div>
+    </div>
+    <div class="grid2" style="align-items:start">
+      <div class="card">
+        <div class="card-h"><h2>Model &amp; provider usage</h2><span class="tiny muted">${S.agents.length} configured agents</span></div>
+        <div class="scroll-x">
+          <table>
+            <thead><tr><th>Provider / Model</th><th>Agents</th><th>Estimated task spend</th></tr></thead>
+            <tbody>
+              ${Object.entries(S.agents.reduce((acc,a)=>{const k=a.provider+' · '+a.model;acc[k]=(acc[k]||0)+1;return acc;},{})).map(([k,cnt])=>{
+                const spend = runs.reduce((s,r)=>s+r.plan.filter(t=>t.status==='done' && r.agentSnapshot && r.agentSnapshot[t.agent] && (r.agentSnapshot[t.agent].provider+' · '+r.agentSnapshot[t.agent].model)===k).reduce((x,t)=>x+(t.cost||0),0),0);
+                return `<tr><td class="tiny mono">${esc(k)}</td><td class="mono">${cnt}</td><td class="mono">${money(spend)}</td></tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Enterprise RBAC matrix</h2><span class="tiny muted">${Object.keys(S.roles||{}).length} roles</span></div>
+        <div class="scroll-x">
+          <table>
+            <thead><tr><th>Role</th><th>Permissions</th></tr></thead>
+            <tbody>
+              ${Object.values(S.roles||{}).map(r=>`<tr><td class="tiny" style="font-weight:500">${esc(r.label)}</td><td class="tiny">${(r.permissions||[]).map(p=>`<span class="tag" style="margin:1px 2px">${esc(p)}</span>`).join('')}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>`;
@@ -463,23 +497,58 @@ function runLive(run){
       <div>${run.plan.map((t,i)=>taskRow(t,i,run)).join('')}</div>
     </div>
 
-    <div class="card">
-      <div class="card-h"><h2>Execution trace</h2><span class="tiny muted">live</span></div>
-      <div class="feed" id="feed">${run.events.map(evRow).join('')}</div>
+    <div class="stack">
+      <div class="card">
+        <div class="card-h"><h2>Execution trace</h2><span class="tiny muted">live</span></div>
+        <div class="feed" id="feed">${run.events.map(evRow).join('')}</div>
+      </div>
+      ${coordinationCard(run)}
     </div>
   </div>
   ${done?reportCard(run):''}`;
+}
+
+function coordinationCard(run){
+  const origLen = (run.originalPlan||[]).length || run.plan.length;
+  const rev = run.planHistory || [];
+  const handoffs = run.handoffs || [];
+  const conflicts = run.conflicts || [];
+  const vals = run.actionValidations || [];
+  const ckpts = run.checkpoints || [];
+  return `<div class="card">
+    <div class="card-h"><h2>Orchestration &amp; coordination</h2><span class="tiny muted">${ckpts.length} checkpoints</span></div>
+    <div class="card-b stack" style="gap:10px">
+      <div class="row" style="justify-content:space-between;flex-wrap:wrap">
+        <span class="tiny"><b>Plan envelope:</b> ${origLen} original \u2192 ${run.plan.length} active tasks</span>
+        <span class="pill ${rev.length?'amber':'green'}">${rev.length} adaptation${rev.length===1?'':'s'}</span>
+      </div>
+      ${rev.length?`<div class="note warn" style="margin:0">${rev.map(r=>`<div><b>${esc(r.trigger)}:</b> ${esc(r.detail)} <span class="tag">${esc(r.envelopeCheck)}</span></div>`).join('')}</div>`:''}
+      ${conflicts.length?`<div>
+        <div class="sec-label">Agent disagreements resolved (${conflicts.length})</div>
+        ${conflicts.map(c=>`<div class="tiny" style="padding:5px 8px;border:1px solid var(--line);border-radius:5px;margin-top:4px;background:#fbfbfc"><b>${esc(c.id)}:</b> ${esc(c.topic)}<div class="faint">${esc(c.resolution)}</div></div>`).join('')}
+      </div>`:''}
+      ${handoffs.length?`<div>
+        <div class="sec-label">Structured handoffs (${handoffs.length})</div>
+        <div class="tiny muted">${handoffs.map(h=>`<span class="tag" style="margin:2px 3px 2px 0">${esc(h.fromAgent)} \u2192 ${esc(h.toAgent)} (${esc(h.contract)})</span>`).join('')}</div>
+      </div>`:''}
+      ${vals.length?`<div>
+        <div class="sec-label">Pre-execution action validation</div>
+        ${vals.map(v=>`<div class="tiny muted">${esc(v.tool)} \u00b7 perm ${v.permissionsOk?'\u2713':'\u2715'} \u00b7 approval ${v.approvalVerified?'\u2713':'\u2715'} \u00b7 <span class="pill ${v.result==='passed'?'green':'red'}">${v.result}</span></div>`).join('')}
+      </div>`:''}
+    </div>
+  </div>`;
 }
 
 function taskRow(t,i,run){
   const st = t.status || (i===run.cursor?'pending':'pending');
   const label = {done:'done',running:'running',blocked:'blocked',failed:'failed',awaiting:'awaiting',pending:''}[st]||'';
   const tool = t.tool && t.tool!=='auto' ? ` \u00b7 ${t.tool}` : '';
+  const deps = (t.dependsOn&&t.dependsOn.length) ? ` \u00b7 after ${t.dependsOn.join(',')}` : '';
   return `<div class="task ${st}">
     <span class="dot ${st}"></span>
     <div>
-      <div class="task-t"><span class="stage-tag">${stageName(t.stage)}</span>${esc(t.title)}</div>
-      <div class="task-m">${t.agent}${tool}${t.risk?' \u00b7 '+t.risk:''}</div>
+      <div class="task-t"><span class="stage-tag">${stageName(t.stage)}</span>${esc(t.title)}${t.parallelGroup?' <span class="pill blue">parallel</span>':''}${t.adapted?' <span class="pill amber">adapted</span>':''}</div>
+      <div class="task-m">${t.agent}${tool}${t.risk?' \u00b7 '+t.risk:''}${deps}</div>
     </div>
     <div class="task-r">${label}<div class="faint">${t.cost?money(t.cost):''}</div></div>
   </div>`;
@@ -488,9 +557,10 @@ function taskRow(t,i,run){
 function evRow(e){
   const cls = e.type==='block'?'block':e.type;
   const pol = e.policyId?` <span class="tag">${e.policyId}</span>`:'';
+  const fk = e.failureKind?` <span class="tag">${e.failureKind}</span>`:'';
   const dur = e.durationMs?` <span class="ev-t">${e.durationMs}ms</span>`:'';
   return `<div class="ev">
-    <div class="ev-h"><span class="ev-t">${clock(e.t)}</span><span class="ev-tag ${cls}">${e.type}</span>${pol}${dur}</div>
+    <div class="ev-h"><span class="ev-t">${clock(e.t)}</span><span class="ev-tag ${cls}">${e.type}</span>${pol}${fk}${dur}</div>
     <div class="ev-b">${esc(e.title)}</div>
     ${e.detail?`<div class="ev-d">${esc(e.detail)}</div>`:''}
     ${e.io?`<div class="ev-d mono" style="font-size:10px;color:var(--faint)">io: ${esc(JSON.stringify(e.io))}</div>`:''}
@@ -589,12 +659,81 @@ function reportCard(run){
 /* =========================================================
    VIEW: STUDIO
    ========================================================= */
+function renderDagCanvas(wf){
+  const stages = wf.stages || [];
+  const byKey = new Map(stages.map(s=>[s.key,s]));
+  const depths = {};
+  const calcDepth = (k, seen) => {
+    if(depths[k]!==undefined) return depths[k];
+    if(seen.has(k)) return 0;
+    seen.add(k);
+    const st = byKey.get(k);
+    const deps = (st && st.dependsOn) || [];
+    const d = deps.length ? 1 + Math.max(...deps.map(x=>byKey.has(x)?calcDepth(x,new Set(seen)):0)) : 0;
+    depths[k] = d;
+    return d;
+  };
+  stages.forEach(s=>calcDepth(s.key, new Set()));
+  const cols = {};
+  stages.forEach(s=>{
+    const d = depths[s.key] || 0;
+    cols[d] = cols[d] || [];
+    cols[d].push(s);
+  });
+  const maxCol = Math.max(0, ...Object.keys(cols).map(Number));
+  const maxRows = Math.max(1, ...Object.values(cols).map(c=>c.length));
+  const nodeW = 148, nodeH = 58, gapX = 36, gapY = 14, pad = 16;
+  const width = Math.max(620, pad*2 + (maxCol+1)*nodeW + maxCol*gapX);
+  const height = Math.max(110, pad*2 + maxRows*nodeH + (maxRows-1)*gapY);
+  const pos = {};
+  Object.entries(cols).forEach(([colIdx, list])=>{
+    const c = Number(colIdx);
+    const totalH = list.length*nodeH + (list.length-1)*gapY;
+    const startY = (height - totalH)/2;
+    list.forEach((s, r)=>{
+      pos[s.key] = { x: pad + c*(nodeW+gapX), y: startY + r*(nodeH+gapY) };
+    });
+  });
+  const edges = [];
+  stages.forEach(s=>{
+    (s.dependsOn||[]).forEach(dep=>{
+      if(!pos[dep] || !pos[s.key]) return;
+      const p1 = pos[dep], p2 = pos[s.key];
+      const x1 = p1.x + nodeW, y1 = p1.y + nodeH/2;
+      const x2 = p2.x, y2 = p2.y + nodeH/2;
+      const mx = (x1 + x2)/2;
+      edges.push(`<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="#9ca3af" stroke-width="1.6"/>`);
+    });
+  });
+  const nodes = stages.map(s=>{
+    const p = pos[s.key];
+    const modeColor = s.lock==='human'?'amber':s.lock==='fixed'?'grey':s.mode==='high'?'red':'blue';
+    const isAdaptive = !s.lock && s.mode!=='fixed';
+    return `<div style="position:absolute;left:${p.x}px;top:${p.y}px;width:${nodeW}px;height:${nodeH}px;background:${isAdaptive?'#f8faff':'#fff'};border:1px solid ${isAdaptive?'#b7cdfa':'var(--line)'};border-radius:7px;padding:7px 9px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 1px 2px rgba(0,0,0,.04)">
+      <div class="row" style="justify-content:space-between;gap:4px">
+        <span class="tiny" style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s.name)}</span>
+        <span class="pill ${modeColor}" style="font-size:9.5px;padding:1px 5px">${esc(s.mode)}</span>
+      </div>
+      <div class="tiny faint" style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.dependsOn&&s.dependsOn.length?'after '+esc(s.dependsOn.join(', ')):'entry node'}</div>
+    </div>`;
+  }).join('');
+  return `<div class="scroll-x" style="padding:8px 0">
+    <div style="position:relative;width:${width}px;height:${height}px;background:#fafbfc;border:1px solid var(--line2);border-radius:7px">
+      <svg width="${width}" height="${height}" style="position:absolute;inset:0;pointer-events:none">${edges.join('')}</svg>
+      ${nodes}
+    </div>
+  </div>`;
+}
+
 function viewStudio(){
   const wf = S.workflow;
   const checks = wf.checks;
   const allChecks = checks.schema&&checks.evidence&&checks.policy&&checks.business;
   const canPublish = wf.validated && allChecks;
   const canEdit = can('workflow:edit');
+  const canPromote = canPublish && !wf.draft && can('workflow:publish');
+  const env = wf.environment || (wf.draft ? 'draft' : 'production');
+  const cmp = S.lastTestComparison;
   return `
   <div class="card" style="margin-bottom:16px">
     <div class="card-b" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
@@ -603,12 +742,20 @@ function viewStudio(){
         <select id="wf-select" style="border:1px solid var(--line);border-radius:5px;padding:5px 10px;background:#fff;font-size:12.5px">
           ${S.workflows.map(w=>`<option value="${esc(w.id)}" ${w.id===wf.id?'selected':''}>${esc(w.name)} (${w.version}${w.draft?' draft':''})</option>`).join('')}
         </select>
+        <span class="pill ${env==='production'?'green':env==='staging'?'blue':'amber'}">env: ${esc(env)}</span>
       </div>
       <div class="row" style="gap:8px;flex-wrap:wrap">
         <input id="new-wf-name" type="text" placeholder="New workflow name..." style="border:1px solid var(--line);border-radius:5px;padding:5px 10px;font-size:12px;width:200px" ${canEdit?'':'disabled'}>
         <button class="btn sm primary" data-act="create-wf" ${canEdit?'':'disabled'}>+ New workflow</button>
       </div>
     </div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-h">
+      <h2>Visual workflow DAG</h2>
+      <span class="tiny muted">parallel lanes &amp; bounded adaptive stages · max concurrency ${wf.maxConcurrency||2}</span>
+    </div>
+    <div class="card-b">${renderDagCanvas(wf)}</div>
   </div>
   <div class="grid2" style="grid-template-columns:1.25fr .75fr;align-items:start">
     <div class="stack">
@@ -621,8 +768,13 @@ function viewStudio(){
           ${wf.stages.map((s,idx)=>`
             <div class="task" style="grid-template-columns:1fr auto;padding:13px 16px">
               <div>
-                <div class="task-t">${esc(s.name)}</div>
+                <div class="task-t">${esc(s.name)} ${!s.lock&&s.mode!=='fixed'?'<span class="pill blue" style="margin-left:4px">adaptive</span>':''}</div>
                 <div class="tiny muted" style="margin-top:2px">${esc(s.note)}</div>
+                <div class="tiny faint" style="margin-top:3px">Scope: ${esc(s.adaptationScope||'Standard')} · Deps: ${s.dependsOn&&s.dependsOn.length?s.dependsOn.map(d=>`<span class="tag">${esc(d)}</span>`).join(' '):'none'}</div>
+                ${canEdit&&!s.lock?`<div class="row" style="margin-top:6px;gap:5px">
+                  <input id="dep-${esc(s.key)}" type="text" value="${esc((s.dependsOn||[]).join(', '))}" placeholder="dependsOn keys (comma)" style="border:1px solid var(--line);border-radius:4px;padding:2px 6px;font-size:11px;width:190px">
+                  <button class="btn sm ghost" data-save-deps="${esc(s.key)}">Set deps</button>
+                </div>`:''}
               </div>
               <div class="row" style="gap:6px;align-self:center">
                 ${s.lock==='human'
@@ -639,11 +791,12 @@ function viewStudio(){
             </div>`).join('')}
         </div>
         ${canEdit?`<div class="card-f" style="background:#fbfbfc">
-          <input id="add-stage-name" type="text" placeholder="Add stage name..." style="border:1px solid var(--line);border-radius:5px;padding:4px 8px;font-size:12px;flex:1;min-width:140px">
+          <input id="add-stage-name" type="text" placeholder="Add stage name..." style="border:1px solid var(--line);border-radius:5px;padding:4px 8px;font-size:12px;flex:1;min-width:130px">
           <select id="add-stage-mode" style="border:1px solid var(--line);border-radius:5px;padding:4px 8px;font-size:12px;background:#fff">
             ${MODES.map(m=>`<option value="${m.id}">${m.label}</option>`).join('')}
           </select>
-          <input id="add-stage-note" type="text" placeholder="Stage note..." style="border:1px solid var(--line);border-radius:5px;padding:4px 8px;font-size:12px;flex:1;min-width:140px">
+          <input id="add-stage-deps" type="text" placeholder="Depends on (e.g. intake)" style="border:1px solid var(--line);border-radius:5px;padding:4px 8px;font-size:12px;width:150px">
+          <input id="add-stage-note" type="text" placeholder="Stage note..." style="border:1px solid var(--line);border-radius:5px;padding:4px 8px;font-size:12px;flex:1;min-width:130px">
           <button class="btn sm" data-act="add-stage">+ Add stage</button>
         </div>`:''}
         <div class="card-f">
@@ -654,8 +807,22 @@ function viewStudio(){
       </div>
 
       <div class="card">
-        <div class="card-h"><h2>Version history</h2><span class="tiny muted">${(wf.versions||[]).length} published</span></div>
-        <div class="card-b">
+        <div class="card-h"><h2>Version history &amp; deployment promotion</h2><span class="tiny muted">${(wf.versions||[]).length} published</span></div>
+        <div class="card-b stack" style="gap:10px">
+          <div class="row" style="justify-content:space-between;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid var(--line2)">
+            <div>
+              <span class="tiny">Current environment:</span>
+              <span class="pill ${env==='production'?'green':env==='staging'?'blue':'amber'}" style="margin-left:4px">${esc(env)}</span>
+            </div>
+            <div class="row" style="gap:6px">
+              <button class="btn sm" data-promote="staging" ${canPromote?'':'disabled'}>Promote \u2192 Staging</button>
+              <button class="btn sm primary" data-promote="production" ${canPromote?'':'disabled'}>Promote \u2192 Production</button>
+            </div>
+          </div>
+          ${(wf.deployments&&wf.deployments.length)?`<div>
+            <div class="sec-label">Deployment log</div>
+            ${wf.deployments.slice(0,4).map(d=>`<div class="tiny muted" style="padding:3px 0"><span class="tag">${esc(d.id)}</span> ${esc(d.version)} \u2192 <b>${esc(d.environment)}</b> by ${esc(d.promotedBy)}</div>`).join('')}
+          </div>`:''}
           ${(wf.versions&&wf.versions.length) ? wf.versions.map(v=>`
             <div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line2)">
               <div>
@@ -670,15 +837,22 @@ function viewStudio(){
       <div class="card">
         <div class="card-h">
           <h2>Simulation &amp; regression tests</h2>
-          <button class="btn sm primary" data-act="run-tests" ${canEdit||can('run:execute')?'':'disabled'}>Run test suite</button>
+          <div class="row" style="gap:6px">
+            ${canEdit?`<button class="btn sm" data-act="save-baseline">Save baseline</button>`:''}
+            <button class="btn sm primary" data-act="run-tests" ${canEdit||can('run:execute')?'':'disabled'}>Run test suite</button>
+          </div>
         </div>
         <div class="card-b">
+          ${S.testBaseline?`<div class="note" style="margin-bottom:10px">
+            <b>Baseline ${esc(S.testBaseline.version)}:</b> ${S.testBaseline.summary.passRate}% pass \u00b7 avg ${money(S.testBaseline.summary.avgCost)} \u00b7 ${S.testBaseline.summary.avgDurationMs}ms
+            ${cmp?`<div class="tiny" style="margin-top:3px"><b>Delta vs baseline:</b> pass ${cmp.passRateDelta>=0?'+':''}${cmp.passRateDelta}% \u00b7 cost ${cmp.avgCostDelta>=0?'+':''}${money(cmp.avgCostDelta)} \u00b7 latency ${cmp.avgLatencyDeltaMs>=0?'+':''}${cmp.avgLatencyDeltaMs}ms ${cmp.regressions.length?`<span class="pill red">Regressions: ${esc(cmp.regressions.join(', '))}</span>`:'<span class="pill green">No regressions</span>'}</div>`:''}
+          </div>`:''}
           ${S.testCases.map(tc=>{
             const r = tc.lastResult;
             return `<div class="row" style="justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line2);gap:10px">
               <div>
                 <div class="tiny" style="font-weight:500"><span class="tag">${tc.id}</span> ${esc(tc.name)}</div>
-                <div class="tiny faint">Expected: ${tc.expectedStatus} \u00b7 min ${tc.expectedMinBlocks||0} blocks \u00b7 ${tc.decision}</div>
+                <div class="tiny faint">Expected: ${tc.expectedStatus} \u00b7 min ${tc.expectedMinBlocks||0} blocks \u00b7 ${tc.decision}${tc.incompleteEvidence?' \u00b7 incomplete evidence':''}${tc.unauthorizedToolTest?' \u00b7 unauthorized tool':''}</div>
               </div>
               <div style="text-align:right">
                 ${r ? `<span class="pill ${r.pass?'green':'red'}">${r.pass?'Pass':'Fail'}</span><div class="tiny faint mono">${r.actualStatus} \u00b7 ${r.actualBlocks} blk \u00b7 ${money(r.cost)}</div>` : '<span class="pill grey">Not run</span>'}
@@ -688,6 +862,12 @@ function viewStudio(){
           ${canEdit?`<div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap">
             <input id="nt-name" type="text" placeholder="Test name..." style="border:1px solid var(--line);border-radius:5px;padding:4px 8px;font-size:12px;flex:1">
             <input id="nt-goal" type="text" placeholder="Objective..." style="border:1px solid var(--line);border-radius:5px;padding:4px 8px;font-size:12px;flex:1">
+            <select id="nt-scenario" style="border:1px solid var(--line);border-radius:5px;padding:4px 8px;font-size:12px;background:#fff">
+              <option value="normal">normal</option>
+              <option value="incomplete">incomplete evidence</option>
+              <option value="unauth">unauthorized tool</option>
+              <option value="fail">injected failure</option>
+            </select>
             <select id="nt-exp" style="border:1px solid var(--line);border-radius:5px;padding:4px 8px;font-size:12px;background:#fff">
               <option value="done">expect done</option>
               <option value="escalated">expect escalated</option>
@@ -725,10 +905,11 @@ function viewStudio(){
               </div>
             </div>
           </div>
-          <div class="grid3">
+          <div class="grid4" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
             <div><div class="sec-label">Retry cap</div><input id="wf-retries" type="number" min="0" max="5" value="${wf.maxRetries}" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:5px 8px;font-size:12px" ${canEdit?'':'disabled'}></div>
             <div><div class="sec-label">Budget ($)</div><input id="wf-budget" type="number" step="0.25" min="0.25" value="${wf.budget}" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:5px 8px;font-size:12px" ${canEdit?'':'disabled'}></div>
             <div><div class="sec-label">Time limit (s)</div><input id="wf-time" type="number" step="10" min="10" value="${wf.timeLimitSec||120}" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:5px 8px;font-size:12px" ${canEdit?'':'disabled'}></div>
+            <div><div class="sec-label">Concurrency</div><input id="wf-conc" type="number" min="1" max="8" value="${wf.maxConcurrency||2}" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:5px 8px;font-size:12px" ${canEdit?'':'disabled'}></div>
           </div>
           <div>
             <div class="sec-label">Prohibited actions</div>
@@ -771,21 +952,24 @@ function checkRow(on,label,sub){
    VIEW: REGISTRY
    ========================================================= */
 function viewRegistry(){
-  const canEdit = can('agent:manage');
+  const canEdit = can('agent:manage') || can('policy:manage');
+  const canCreate = can('agent:manage');
   return `<div class="stack">
     <div class="card">
       <div class="card-h">
         <h2>Agent profiles (${S.agents.length})</h2>
-        ${canEdit?`<button class="btn sm primary" data-act="toggle-create-agent">${S.creatingAgent?'Close':'+ Register agent'}</button>`:'<span class="tiny faint">Switch to AI / Agent Engineer to register or edit</span>'}
+        ${canCreate?`<button class="btn sm primary" data-act="toggle-create-agent">${S.creatingAgent?'Close':'+ Register agent'}</button>`:'<span class="tiny faint">Switch to AI / Agent Engineer to register; Risk &amp; Compliance to expand tool scope</span>'}
       </div>
-      ${S.creatingAgent&&canEdit?`<div class="card-b stack" style="background:#fbfbfc">
-        <div class="grid3">
+      ${S.creatingAgent&&canCreate?`<div class="card-b stack" style="background:#fbfbfc">
+        <div class="grid4" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
           <div><div class="sec-label">Name</div><input id="na-name" type="text" placeholder="e.g. Escalation Router" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:5px 8px;font-size:12px"></div>
+          <div><div class="sec-label">Owner</div><input id="na-owner" type="text" value="${esc(S.currentUser?S.currentUser.id:'d.kim@corp')}" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:5px 8px;font-size:12px"></div>
           <div><div class="sec-label">Provider</div><input id="na-prov" type="text" value="OpenAI" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:5px 8px;font-size:12px"></div>
           <div><div class="sec-label">Model</div><input id="na-model" type="text" value="gpt-4.1-mini" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:5px 8px;font-size:12px"></div>
         </div>
-        <div class="grid2">
+        <div class="grid3">
           <div><div class="sec-label">Role</div><input id="na-role" type="text" placeholder="Bounded role description" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:5px 8px;font-size:12px"></div>
+          <div><div class="sec-label">Input contract</div><input id="na-in-contract" type="text" value="AgentInput v1" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:5px 8px;font-size:12px"></div>
           <div><div class="sec-label">Output contract</div><input id="na-contract" type="text" value="AgentOutput v1" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:5px 8px;font-size:12px"></div>
         </div>
         <div class="grid3">
@@ -800,6 +984,7 @@ function viewRegistry(){
     </div>
     ${S.agents.map(a=>{
       const editing = S.editingAgent === a.id && canEdit;
+      const st = a.status || 'active';
       return `
     <div class="card">
       <div class="card-h">
@@ -807,39 +992,45 @@ function viewRegistry(){
           <h2 style="text-transform:none;letter-spacing:0;font-size:13px">${esc(a.name)}</h2>
           <span class="tag">${a.id}</span>
           <span class="pill green">${a.ver}</span>
+          <span class="pill ${st==='active'?'green':st==='deprecated'?'red':'amber'}">${esc(st)}</span>
         </div>
         <div class="row" style="gap:8px">
-          <span class="tiny muted">${esc(a.provider)} \u00b7 ${esc(a.model)}</span>
+          <span class="tiny muted">${esc(a.provider)} \u00b7 ${esc(a.model)} \u00b7 owner ${esc(a.owner||'d.kim@corp')}</span>
           ${canEdit?`<button class="btn sm" data-edit-agent="${a.id}">${editing?'Cancel':'Edit'}</button>`:''}
         </div>
       </div>
       <div class="card-b">
         ${editing ? `
         <div class="stack" style="margin-bottom:12px">
-          <div class="grid3">
+          <div class="grid4" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+            <div><div class="sec-label">Owner</div><input id="ea-owner" type="text" value="${esc(a.owner||'d.kim@corp')}" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:5px 8px;font-size:12px"></div>
+            <div><div class="sec-label">Lifecycle status</div><select id="ea-status" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:5px 8px;font-size:12px;background:#fff">${['active','draft','deprecated'].map(x=>`<option value="${x}" ${st===x?'selected':''}>${x}</option>`).join('')}</select></div>
             <div><div class="sec-label">Provider</div><input id="ea-prov" type="text" value="${esc(a.provider)}" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:5px 8px;font-size:12px"></div>
             <div><div class="sec-label">Model</div><input id="ea-model" type="text" value="${esc(a.model)}" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:5px 8px;font-size:12px"></div>
-            <div><div class="sec-label">Output contract</div><input id="ea-contract" type="text" value="${esc(a.contract)}" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:5px 8px;font-size:12px"></div>
           </div>
-          <div><div class="sec-label">Role</div><input id="ea-role" type="text" value="${esc(a.role)}" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:5px 8px;font-size:12px"></div>
+          <div class="grid3">
+            <div><div class="sec-label">Role</div><input id="ea-role" type="text" value="${esc(a.role)}" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:5px 8px;font-size:12px"></div>
+            <div><div class="sec-label">Input contract</div><input id="ea-in-contract" type="text" value="${esc(a.inputContract||'AgentInput v1')}" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:5px 8px;font-size:12px"></div>
+            <div><div class="sec-label">Output contract</div><input id="ea-contract" type="text" value="${esc(a.outputContract||a.contract)}" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:5px 8px;font-size:12px"></div>
+          </div>
           <div class="grid3">
             <div><div class="sec-label">Capabilities (comma)</div><input id="ea-caps" type="text" value="${esc((a.capabilities||[]).join(', '))}" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:5px 8px;font-size:12px"></div>
             <div><div class="sec-label">Context sources (comma)</div><input id="ea-ctx" type="text" value="${esc((a.contextSources||[]).join(', '))}" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:5px 8px;font-size:12px"></div>
-            <div><div class="sec-label">Tool scope (comma)</div><input id="ea-tools" type="text" value="${esc((a.tools||[]).join(', '))}" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:5px 8px;font-size:12px"></div>
+            <div><div class="sec-label">Tool scope (expanding needs policy:manage)</div><input id="ea-tools" type="text" value="${esc((a.tools||[]).join(', '))}" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:5px 8px;font-size:12px"></div>
           </div>
-          <div><div class="sec-label">System prompt</div><textarea id="ea-prompt" rows="2" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:5px 8px;font-size:12px">${esc(a.prompt||'')}</textarea></div>
+          <div><div class="sec-label">System prompt (${esc(a.promptVersion||'p-1.0')})</div><textarea id="ea-prompt" rows="2" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:5px 8px;font-size:12px">${esc(a.prompt||'')}</textarea></div>
           <div><div class="sec-label">Evaluation criteria</div><input id="ea-eval" type="text" value="${esc(a.evaluation||'')}" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:5px 8px;font-size:12px"></div>
           <div class="row"><button class="btn sm primary" data-save-agent="${a.id}">Save new version</button></div>
         </div>` : `
         <div class="grid3" style="margin-bottom:10px">
           <div><div class="sec-label">Role</div><div class="tiny">${esc(a.role)}</div></div>
-          <div><div class="sec-label">Output contract</div><div class="tiny mono">${esc(a.contract)}</div></div>
+          <div><div class="sec-label">I/O contracts</div><div class="tiny mono">${esc(a.inputContract||'Input v1')} \u2192 ${esc(a.outputContract||a.contract)}</div></div>
           <div><div class="sec-label">Tool scope</div><div class="tiny">${a.tools.length?a.tools.map(t=>`<span class="tag" style="margin-right:3px">${t}</span>`).join(''):'<span class="faint">none \u2014 orchestration only</span>'}</div></div>
         </div>
         <div class="grid3" style="margin-bottom:10px">
           <div><div class="sec-label">Capabilities</div><div class="tiny">${(a.capabilities&&a.capabilities.length)?a.capabilities.map(c=>`<span class="tag" style="margin-right:3px">${esc(c)}</span>`).join(''):'<span class="faint">\u2014</span>'}</div></div>
           <div><div class="sec-label">Context sources</div><div class="tiny muted">${esc((a.contextSources||[]).join(', ')||'\u2014')}</div></div>
-          <div><div class="sec-label">Evaluation criteria</div><div class="tiny muted">${esc(a.evaluation||'\u2014')}</div></div>
+          <div><div class="sec-label">Evaluation (${esc(a.promptVersion||'p-1.0')})</div><div class="tiny muted">${esc(a.evaluation||'\u2014')}</div></div>
         </div>
         ${a.prompt?`<div class="note" style="margin-bottom:10px"><div class="sec-label" style="margin-bottom:2px">Instruction prompt</div>${esc(a.prompt)}</div>`:''}`}
         <div class="divider"></div>
@@ -992,6 +1183,10 @@ function traceBody(run){
         <dt>Outcome</dt><dd>${esc(run.outcome||'In progress')}</dd>
         <dt>Policy blocks</dt><dd>${blocked.length} \u00b7 ${blocked.map(b=>b.policyId).filter(Boolean).join(', ')||'none'}</dd>
         <dt>Human decision</dt><dd>${run.approved?esc(run.approved.decision)+' by '+esc(run.approved.by):'none required'}</dd>
+        <dt>Plan revisions</dt><dd>${(run.planHistory||[]).length} (${(run.originalPlan||[]).length||run.plan.length} \u2192 ${run.plan.length} tasks)</dd>
+        <dt>Handoffs / Conflicts</dt><dd>${(run.handoffs||[]).length} handoffs \u00b7 ${(run.conflicts||[]).length} conflicts resolved</dd>
+        <dt>Action validations</dt><dd>${(run.actionValidations||[]).map(v=>`${v.tool}:${v.result}`).join(', ')||'none'}</dd>
+        <dt>Checkpoints</dt><dd>${(run.checkpoints||[]).length} persisted</dd>
         <dt>Evidence</dt><dd>${run.evidence.length} items attached</dd>
         <dt>Pinned agents</dt><dd class="mono tiny">${run.agentSnapshot?Object.values(run.agentSnapshot).map(a=>a.id+'@'+a.ver).join(', '):'legacy'}</dd>
         <dt>Cost</dt><dd class="mono">${money(run.cost)}</dd>
@@ -1083,6 +1278,33 @@ function viewMetrics(){
             </tr>`).join('')}
           </tbody>
         </table>
+      </div>
+    </div>
+    <div class="grid2" style="align-items:start">
+      <div class="card">
+        <div class="card-h"><h2>Model &amp; provider usage</h2><span class="tiny muted">${S.agents.length} configured agents</span></div>
+        <div class="scroll-x">
+          <table>
+            <thead><tr><th>Provider / Model</th><th>Agents</th><th>Estimated task spend</th></tr></thead>
+            <tbody>
+              ${Object.entries(S.agents.reduce((acc,a)=>{const k=a.provider+' · '+a.model;acc[k]=(acc[k]||0)+1;return acc;},{})).map(([k,cnt])=>{
+                const spend = runs.reduce((s,r)=>s+r.plan.filter(t=>t.status==='done' && r.agentSnapshot && r.agentSnapshot[t.agent] && (r.agentSnapshot[t.agent].provider+' · '+r.agentSnapshot[t.agent].model)===k).reduce((x,t)=>x+(t.cost||0),0),0);
+                return `<tr><td class="tiny mono">${esc(k)}</td><td class="mono">${cnt}</td><td class="mono">${money(spend)}</td></tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h2>Enterprise RBAC matrix</h2><span class="tiny muted">${Object.keys(S.roles||{}).length} roles</span></div>
+        <div class="scroll-x">
+          <table>
+            <thead><tr><th>Role</th><th>Permissions</th></tr></thead>
+            <tbody>
+              ${Object.values(S.roles||{}).map(r=>`<tr><td class="tiny" style="font-weight:500">${esc(r.label)}</td><td class="tiny">${(r.permissions||[]).map(p=>`<span class="tag" style="margin:1px 2px">${esc(p)}</span>`).join('')}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>`;
@@ -1282,6 +1504,17 @@ document.addEventListener('click',async e=>{
       const data=await api('POST','/api/workflow/rollback',{version:b.dataset.wfRollback});
       toast('Workflow rolled back to '+data.workflow.version); render(); return;
     }
+    if(b.dataset.saveDeps){
+      const stage = b.dataset.saveDeps;
+      const raw = $('dep-'+stage) ? $('dep-'+stage).value : '';
+      const dependsOn = raw.split(',').map(x=>x.trim()).filter(Boolean);
+      await api('PUT','/api/workflow',{stage,dependsOn});
+      toast('Updated dependencies for '+stage); render(); return;
+    }
+    if(b.dataset.promote){
+      const data = await api('POST','/api/workflow/promote',{environment:b.dataset.promote});
+      toast('Promoted '+data.workflow.version+' to '+data.deployment.environment); render(); return;
+    }
 
     if(b.dataset.editAgent){
       S.editingAgent = S.editingAgent===b.dataset.editAgent ? null : b.dataset.editAgent;
@@ -1289,17 +1522,21 @@ document.addEventListener('click',async e=>{
     }
     if(b.dataset.saveAgent){
       const id = b.dataset.saveAgent;
-      const data = await api('PUT','/api/agents/'+encodeURIComponent(id),{
+      const payload = can('agent:manage') ? {
+        owner:$('ea-owner').value,
+        status:$('ea-status').value,
         provider:$('ea-prov').value,
         model:$('ea-model').value,
-        contract:$('ea-contract').value,
+        inputContract:$('ea-in-contract').value,
+        outputContract:$('ea-contract').value,
         role:$('ea-role').value,
         capabilities:$('ea-caps').value,
         contextSources:$('ea-ctx').value,
         tools:$('ea-tools').value,
         prompt:$('ea-prompt').value,
         evaluation:$('ea-eval').value
-      });
+      } : { tools:$('ea-tools').value };
+      const data = await api('PUT','/api/agents/'+encodeURIComponent(id),payload);
       S.editingAgent = null;
       toast(data.agent.name+' updated to '+data.agent.ver);
       render(); return;
@@ -1375,12 +1612,21 @@ document.addEventListener('click',async e=>{
       toast(`Test suite: ${passed}/${data.results.length} passed`);
       render(); return;
     }
+    if(act==='save-baseline'){
+      const data = await api('POST','/api/tests/baseline');
+      toast('Saved regression baseline '+data.testBaseline.version);
+      render(); return;
+    }
     if(act==='add-test'){
+      const sc = $('nt-scenario') ? $('nt-scenario').value : 'normal';
       await api('POST','/api/tests',{
         name:$('nt-name').value,
         goal:$('nt-goal').value,
         expectedStatus:$('nt-exp').value,
-        failMode:$('nt-exp').value==='escalated'
+        failMode:sc==='fail' || ($('nt-exp').value==='escalated' && sc==='normal'),
+        incompleteEvidence:sc==='incomplete',
+        unauthorizedToolTest:sc==='unauth',
+        expectedMinBlocks:sc==='unauth'?1:0
       });
       toast('Test case added');
       render(); return;
@@ -1403,10 +1649,12 @@ document.addEventListener('click',async e=>{
     if(act==='create-agent'){
       const data = await api('POST','/api/agents',{
         name:$('na-name').value,
+        owner:$('na-owner').value,
         provider:$('na-prov').value,
         model:$('na-model').value,
         role:$('na-role').value,
-        contract:$('na-contract').value,
+        inputContract:$('na-in-contract').value,
+        outputContract:$('na-contract').value,
         capabilities:$('na-caps').value,
         contextSources:$('na-ctx').value,
         tools:$('na-tools').value,
@@ -1430,7 +1678,9 @@ document.addEventListener('click',async e=>{
       if(!name){ toast('Enter a stage name'); return; }
       const mode=$('add-stage-mode').value;
       const note=$('add-stage-note').value.trim();
-      await api('PUT','/api/workflow',{addStage:{name,mode,note}});
+      const depsRaw=$('add-stage-deps')?$('add-stage-deps').value:'';
+      const dependsOn=depsRaw.split(',').map(x=>x.trim()).filter(Boolean);
+      await api('PUT','/api/workflow',{addStage:{name,mode,note,dependsOn}});
       toast('Added stage '+name);
       render(); return;
     }
@@ -1440,6 +1690,7 @@ document.addEventListener('click',async e=>{
         criteria:$('wf-criteria').value,
         riskTier:$('wf-risk').value,
         maxRetries:$('wf-retries').value,
+        maxConcurrency:$('wf-conc').value,
         budget:$('wf-budget').value,
         timeLimitSec:$('wf-time').value,
         prohibited:$('wf-prohibited').value,
@@ -1450,6 +1701,10 @@ document.addEventListener('click',async e=>{
     }
     if(act==='start'){
       await api('POST','/api/runs',{goal:$('goal')?$('goal').value:S.workflow.goal});
+      S.view='run'; render(); return;
+    }
+    if(act==='start-adapt'){
+      await api('POST','/api/runs',{goal:$('goal')?$('goal').value:S.workflow.goal,incompleteEvidence:true});
       S.view='run'; render(); return;
     }
     if(act==='start-fail'){
