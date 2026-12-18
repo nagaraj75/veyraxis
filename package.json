@@ -1,0 +1,10 @@
+{
+  "name": "adaptive-agent-orchestration-control-plane",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive control-plane prototype: bounded adaptive agent orchestration and governance.",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  }
+}

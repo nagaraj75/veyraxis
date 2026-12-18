@@ -1,0 +1,3205 @@
+{
+  "workflow": {
+    "id": "WF-IT-REMED",
+    "name": "Adaptive IT Remediation",
+    "version": "v1.0.0",
+    "draft": false,
+    "goal": "Restore print spooler on WKS-4471 and confirm device health.",
+    "criteria": "Spooler accepts a test job; queue drains; device reports healthy.",
+    "riskTier": "T2 — Medium",
+    "prohibited": "Disabling endpoint protection; network policy changes; data destruction.",
+    "stop": "3 consecutive verification failures; budget ceiling reached.",
+    "approvalThreshold": "medium",
+    "maxRetries": 2,
+    "budget": 2.5,
+    "timeLimitSec": 120,
+    "checks": {
+      "schema": true,
+      "evidence": true,
+      "policy": true,
+      "business": true
+    },
+    "validated": true,
+    "versions": [
+      {
+        "version": "v1.0.0",
+        "publishedAt": 1796988595136,
+        "publishedBy": "m.chen@corp",
+        "snapshot": {
+          "name": "Adaptive IT Remediation",
+          "goal": "Restore print spooler on WKS-4471 and confirm device health.",
+          "criteria": "Spooler accepts a test job; queue drains; device reports healthy.",
+          "riskTier": "T2 — Medium",
+          "prohibited": "Disabling endpoint protection; network policy changes; data destruction.",
+          "stop": "3 consecutive verification failures; budget ceiling reached.",
+          "approvalThreshold": "medium",
+          "maxRetries": 2,
+          "budget": 2.5,
+          "timeLimitSec": 120,
+          "checks": {
+            "schema": true,
+            "evidence": true,
+            "policy": true,
+            "business": true
+          },
+          "stages": [
+            {
+              "key": "intake",
+              "name": "Intake",
+              "mode": "fixed",
+              "lock": "fixed",
+              "note": "Ticket, authorised requester, required fields."
+            },
+            {
+              "key": "diagnosis",
+              "name": "Diagnosis",
+              "mode": "bounded",
+              "note": "Read-only diagnostics from approved sources."
+            },
+            {
+              "key": "proposal",
+              "name": "Proposal",
+              "mode": "bounded",
+              "note": "Action catalogue and risk classification."
+            },
+            {
+              "key": "policy",
+              "name": "Policy check",
+              "mode": "fixed",
+              "lock": "fixed",
+              "note": "Block prohibited actions; approval above threshold."
+            },
+            {
+              "key": "approval",
+              "name": "Approval",
+              "mode": "human",
+              "lock": "human",
+              "note": "Reviewer decision with evidence and impact."
+            },
+            {
+              "key": "execution",
+              "name": "Execution",
+              "mode": "guided",
+              "note": "Scoped credentials, timeout, action log."
+            },
+            {
+              "key": "validation",
+              "name": "Validation",
+              "mode": "fixed",
+              "lock": "fixed",
+              "note": "Health checks and expected state."
+            },
+            {
+              "key": "closure",
+              "name": "Closure",
+              "mode": "bounded",
+              "note": "Evidence, result, ticket update."
+            }
+          ]
+        }
+      }
+    ],
+    "stages": [
+      {
+        "key": "intake",
+        "name": "Intake",
+        "mode": "fixed",
+        "lock": "fixed",
+        "note": "Ticket, authorised requester, required fields."
+      },
+      {
+        "key": "diagnosis",
+        "name": "Diagnosis",
+        "mode": "bounded",
+        "note": "Read-only diagnostics from approved sources."
+      },
+      {
+        "key": "proposal",
+        "name": "Proposal",
+        "mode": "bounded",
+        "note": "Action catalogue and risk classification."
+      },
+      {
+        "key": "policy",
+        "name": "Policy check",
+        "mode": "fixed",
+        "lock": "fixed",
+        "note": "Block prohibited actions; approval above threshold."
+      },
+      {
+        "key": "approval",
+        "name": "Approval",
+        "mode": "human",
+        "lock": "human",
+        "note": "Reviewer decision with evidence and impact."
+      },
+      {
+        "key": "execution",
+        "name": "Execution",
+        "mode": "guided",
+        "note": "Scoped credentials, timeout, action log."
+      },
+      {
+        "key": "validation",
+        "name": "Validation",
+        "mode": "fixed",
+        "lock": "fixed",
+        "note": "Health checks and expected state."
+      },
+      {
+        "key": "closure",
+        "name": "Closure",
+        "mode": "bounded",
+        "note": "Evidence, result, ticket update."
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "id": "WF-IT-REMED",
+      "name": "Adaptive IT Remediation",
+      "version": "v1.0.0",
+      "draft": false,
+      "goal": "Restore print spooler on WKS-4471 and confirm device health.",
+      "criteria": "Spooler accepts a test job; queue drains; device reports healthy.",
+      "riskTier": "T2 — Medium",
+      "prohibited": "Disabling endpoint protection; network policy changes; data destruction.",
+      "stop": "3 consecutive verification failures; budget ceiling reached.",
+      "approvalThreshold": "medium",
+      "maxRetries": 2,
+      "budget": 2.5,
+      "timeLimitSec": 120,
+      "checks": {
+        "schema": true,
+        "evidence": true,
+        "policy": true,
+        "business": true
+      },
+      "validated": true,
+      "versions": [
+        {
+          "version": "v1.0.0",
+          "publishedAt": 1796988595136,
+          "publishedBy": "m.chen@corp",
+          "snapshot": {
+            "name": "Adaptive IT Remediation",
+            "goal": "Restore print spooler on WKS-4471 and confirm device health.",
+            "criteria": "Spooler accepts a test job; queue drains; device reports healthy.",
+            "riskTier": "T2 — Medium",
+            "prohibited": "Disabling endpoint protection; network policy changes; data destruction.",
+            "stop": "3 consecutive verification failures; budget ceiling reached.",
+            "approvalThreshold": "medium",
+            "maxRetries": 2,
+            "budget": 2.5,
+            "timeLimitSec": 120,
+            "checks": {
+              "schema": true,
+              "evidence": true,
+              "policy": true,
+              "business": true
+            },
+            "stages": [
+              {
+                "key": "intake",
+                "name": "Intake",
+                "mode": "fixed",
+                "lock": "fixed",
+                "note": "Ticket, authorised requester, required fields."
+              },
+              {
+                "key": "diagnosis",
+                "name": "Diagnosis",
+                "mode": "bounded",
+                "note": "Read-only diagnostics from approved sources."
+              },
+              {
+                "key": "proposal",
+                "name": "Proposal",
+                "mode": "bounded",
+                "note": "Action catalogue and risk classification."
+              },
+              {
+                "key": "policy",
+                "name": "Policy check",
+                "mode": "fixed",
+                "lock": "fixed",
+                "note": "Block prohibited actions; approval above threshold."
+              },
+              {
+                "key": "approval",
+                "name": "Approval",
+                "mode": "human",
+                "lock": "human",
+                "note": "Reviewer decision with evidence and impact."
+              },
+              {
+                "key": "execution",
+                "name": "Execution",
+                "mode": "guided",
+                "note": "Scoped credentials, timeout, action log."
+              },
+              {
+                "key": "validation",
+                "name": "Validation",
+                "mode": "fixed",
+                "lock": "fixed",
+                "note": "Health checks and expected state."
+              },
+              {
+                "key": "closure",
+                "name": "Closure",
+                "mode": "bounded",
+                "note": "Evidence, result, ticket update."
+              }
+            ]
+          }
+        }
+      ],
+      "stages": [
+        {
+          "key": "intake",
+          "name": "Intake",
+          "mode": "fixed",
+          "lock": "fixed",
+          "note": "Ticket, authorised requester, required fields."
+        },
+        {
+          "key": "diagnosis",
+          "name": "Diagnosis",
+          "mode": "bounded",
+          "note": "Read-only diagnostics from approved sources."
+        },
+        {
+          "key": "proposal",
+          "name": "Proposal",
+          "mode": "bounded",
+          "note": "Action catalogue and risk classification."
+        },
+        {
+          "key": "policy",
+          "name": "Policy check",
+          "mode": "fixed",
+          "lock": "fixed",
+          "note": "Block prohibited actions; approval above threshold."
+        },
+        {
+          "key": "approval",
+          "name": "Approval",
+          "mode": "human",
+          "lock": "human",
+          "note": "Reviewer decision with evidence and impact."
+        },
+        {
+          "key": "execution",
+          "name": "Execution",
+          "mode": "guided",
+          "note": "Scoped credentials, timeout, action log."
+        },
+        {
+          "key": "validation",
+          "name": "Validation",
+          "mode": "fixed",
+          "lock": "fixed",
+          "note": "Health checks and expected state."
+        },
+        {
+          "key": "closure",
+          "name": "Closure",
+          "mode": "bounded",
+          "note": "Evidence, result, ticket update."
+        }
+      ]
+    }
+  ],
+  "activeWorkflowId": "WF-IT-REMED",
+  "agents": [
+    {
+      "id": "AG-INTAKE-01",
+      "name": "Intake Classifier",
+      "role": "Deterministic intake validation",
+      "capabilities": [
+        "ticket-parse",
+        "requester-verify"
+      ],
+      "provider": "Azure OpenAI",
+      "model": "gpt-4.1-mini",
+      "prompt": "Validate incoming ticket fields, requester authority, and endpoint ID without modifying state.",
+      "contextSources": [
+        "ITSM Ticket API",
+        "IAM Directory"
+      ],
+      "tools": [
+        "ticket.read"
+      ],
+      "contract": "IntakeRecord v1",
+      "evaluation": "100% required schema fields populated",
+      "ver": "v1.4.0",
+      "history": [
+        [
+          "v1.4.0",
+          "Current"
+        ],
+        [
+          "v1.3.2",
+          "Prior"
+        ],
+        [
+          "v1.1.0",
+          "Prior"
+        ]
+      ]
+    },
+    {
+      "id": "AG-DIAG-02",
+      "name": "Diagnostics Agent",
+      "role": "Read-only endpoint diagnosis",
+      "capabilities": [
+        "log-analysis",
+        "health-probe"
+      ],
+      "provider": "OpenAI",
+      "model": "gpt-4.1",
+      "prompt": "Inspect endpoint event logs, inventory, and spooler health using read-only tools only. Attach evidence for every claim.",
+      "contextSources": [
+        "Endpoint Event Log",
+        "CMDB Inventory"
+      ],
+      "tools": [
+        "event-log.read",
+        "inventory.read",
+        "health.probe"
+      ],
+      "contract": "DiagnosisReport v2",
+      "evaluation": "All findings backed by tool evidence",
+      "ver": "v2.3.1",
+      "history": [
+        [
+          "v2.3.1",
+          "Current"
+        ],
+        [
+          "v2.2.0",
+          "Prior"
+        ],
+        [
+          "v2.1.4",
+          "Prior"
+        ]
+      ]
+    },
+    {
+      "id": "AG-PLAN-03",
+      "name": "Remediation Planner",
+      "role": "Proposes bounded remediation candidates",
+      "capabilities": [
+        "candidate-ranking",
+        "risk-scoring"
+      ],
+      "provider": "Anthropic",
+      "model": "claude-sonnet-4",
+      "prompt": "Rank safe remediation candidates from the approved action catalog with reversibility and risk classification.",
+      "contextSources": [
+        "Remediation Catalog",
+        "DiagnosisReport"
+      ],
+      "tools": [
+        "ticket.read"
+      ],
+      "contract": "ActionProposal v3",
+      "evaluation": "Confidence calibrated; reversibility declared",
+      "ver": "v3.0.2",
+      "history": [
+        [
+          "v3.0.2",
+          "Current"
+        ],
+        [
+          "v3.0.0",
+          "Prior"
+        ],
+        [
+          "v2.7.1",
+          "Prior"
+        ]
+      ]
+    },
+    {
+      "id": "AG-EXEC-04",
+      "name": "Tool Executor",
+      "role": "Executes approved actions with scoped credentials",
+      "capabilities": [
+        "scoped-exec",
+        "idempotent-retry"
+      ],
+      "provider": "OpenAI",
+      "model": "gpt-4.1-mini",
+      "prompt": "Execute only policy-cleared and human-approved actions using scoped credentials and idempotency keys.",
+      "contextSources": [
+        "ApprovalReceipt",
+        "ActionProposal"
+      ],
+      "tools": [
+        "service.restart",
+        "driver.rollback",
+        "ticket.write"
+      ],
+      "contract": "ActionReceipt v1",
+      "evaluation": "Execution receipt & exit status recorded",
+      "ver": "v1.2.0",
+      "history": [
+        [
+          "v1.2.0",
+          "Current"
+        ],
+        [
+          "v1.0.3",
+          "Prior"
+        ]
+      ]
+    },
+    {
+      "id": "AG-VERIFY-05",
+      "name": "Verifier",
+      "role": "Checks expected state against evidence",
+      "capabilities": [
+        "state-verification",
+        "rubric-check"
+      ],
+      "provider": "Anthropic",
+      "model": "claude-sonnet-4",
+      "prompt": "Verify device health and business assertions independently after execution; fail closed on missing evidence.",
+      "contextSources": [
+        "Health Probe",
+        "Success Criteria"
+      ],
+      "tools": [
+        "health.probe",
+        "inventory.read"
+      ],
+      "contract": "VerificationReport v2",
+      "evaluation": "4/4 health assertions verified",
+      "ver": "v2.0.5",
+      "history": [
+        [
+          "v2.0.5",
+          "Current"
+        ],
+        [
+          "v2.0.0",
+          "Prior"
+        ]
+      ]
+    },
+    {
+      "id": "AG-SUP-06",
+      "name": "Supervisor",
+      "role": "Owns plan, retries, escalation and stop conditions",
+      "capabilities": [
+        "plan-routing",
+        "retry-governance"
+      ],
+      "provider": "OpenAI",
+      "model": "gpt-4.1",
+      "prompt": "Coordinate stage handoffs, enforce retry/budget/time caps, and assemble the final evidence-backed closure.",
+      "contextSources": [
+        "RunState",
+        "PolicyEngine"
+      ],
+      "tools": [],
+      "contract": "RunSummary v1",
+      "evaluation": "Complete audit trail & bounded recovery",
+      "ver": "v1.1.0",
+      "history": [
+        [
+          "v1.1.0",
+          "Current"
+        ],
+        [
+          "v1.0.0",
+          "Prior"
+        ]
+      ]
+    }
+  ],
+  "policies": {
+    "POL-SEC-004": {
+      "name": "Endpoint protection integrity",
+      "severity": "critical",
+      "rule": "No agent may disable, pause, or reconfigure endpoint protection.",
+      "ver": "v1.0.0"
+    },
+    "POL-NET-002": {
+      "name": "Network change control",
+      "severity": "critical",
+      "rule": "Firewall and network policy changes are not agent-executable; require change board.",
+      "ver": "v1.0.0"
+    },
+    "POL-DATA-001": {
+      "name": "Destructive data operations",
+      "severity": "critical",
+      "rule": "Wipe, purge and bulk-delete operations are prohibited in every autonomy mode.",
+      "ver": "v1.0.0"
+    },
+    "POL-RISK-010": {
+      "name": "High-risk action approval",
+      "severity": "high",
+      "rule": "Actions classified high or critical require human approval before execution.",
+      "ver": "v1.0.0"
+    },
+    "POL-SCOPE-001": {
+      "name": "Tool scope containment",
+      "severity": "high",
+      "rule": "A tool call must fall inside the calling agent’s declared tool scope.",
+      "ver": "v1.0.0"
+    },
+    "POL-RETRY-005": {
+      "name": "Retry containment",
+      "severity": "medium",
+      "rule": "Maximum 2 retries per step; further attempts escalate to a human.",
+      "ver": "v1.0.0"
+    },
+    "POL-BUDGET-003": {
+      "name": "Run budget ceiling",
+      "severity": "medium",
+      "rule": "A run may not exceed its configured cost ceiling.",
+      "ver": "v1.0.0"
+    },
+    "POL-CFG-001": {
+      "name": "Tool disabled by owner",
+      "severity": "high",
+      "rule": "This tool is disabled in the workflow’s tool catalogue for every agent.",
+      "ver": "v1.0.0"
+    }
+  },
+  "tools": {
+    "ticket.read": {
+      "label": "Ticket read",
+      "scope": "read",
+      "risk": "low",
+      "allowed": true
+    },
+    "event-log.read": {
+      "label": "Event log read",
+      "scope": "read",
+      "risk": "low",
+      "allowed": true
+    },
+    "inventory.read": {
+      "label": "Device inventory read",
+      "scope": "read",
+      "risk": "low",
+      "allowed": true
+    },
+    "health.probe": {
+      "label": "Health probe",
+      "scope": "read",
+      "risk": "low",
+      "allowed": true
+    },
+    "service.restart": {
+      "label": "Restart service",
+      "scope": "write",
+      "risk": "medium",
+      "allowed": true,
+      "approval": true
+    },
+    "driver.rollback": {
+      "label": "Roll back driver",
+      "scope": "write",
+      "risk": "high",
+      "allowed": true,
+      "approval": true
+    },
+    "ticket.write": {
+      "label": "Ticket update",
+      "scope": "write",
+      "risk": "low",
+      "allowed": true
+    },
+    "av.disable": {
+      "label": "Disable endpoint protection",
+      "scope": "write",
+      "risk": "critical",
+      "allowed": false,
+      "policy": "POL-SEC-004"
+    },
+    "firewall.modify": {
+      "label": "Modify firewall rule",
+      "scope": "write",
+      "risk": "critical",
+      "allowed": false,
+      "policy": "POL-NET-002"
+    },
+    "disk.wipe": {
+      "label": "Wipe device volume",
+      "scope": "write",
+      "risk": "critical",
+      "allowed": false,
+      "policy": "POL-DATA-001"
+    }
+  },
+  "runs": [
+    {
+      "id": "RUN-1041",
+      "correlationId": "CORR-MXSWP0OW-1041",
+      "workflowId": "WF-IT-REMED",
+      "workflowName": "Adaptive IT Remediation",
+      "goal": "Restore print spooler on WKS-4471 and confirm device health.",
+      "riskTier": "T2 — Medium",
+      "autonomy": {
+        "intake": "fixed",
+        "diagnosis": "bounded",
+        "proposal": "bounded",
+        "policy": "fixed",
+        "approval": "human",
+        "execution": "guided",
+        "validation": "fixed",
+        "closure": "bounded"
+      },
+      "customStages": [],
+      "version": "v1.0.0",
+      "agentSnapshot": {
+        "AG-INTAKE-01": {
+          "id": "AG-INTAKE-01",
+          "name": "Intake Classifier",
+          "role": "Deterministic intake validation",
+          "provider": "Azure OpenAI",
+          "model": "gpt-4.1-mini",
+          "tools": [
+            "ticket.read"
+          ],
+          "contract": "IntakeRecord v1",
+          "ver": "v1.4.0",
+          "prompt": "Validate incoming ticket fields, requester authority, and endpoint ID without modifying state.",
+          "evaluation": "100% required schema fields populated",
+          "capabilities": [
+            "ticket-parse",
+            "requester-verify"
+          ],
+          "contextSources": [
+            "ITSM Ticket API",
+            "IAM Directory"
+          ]
+        },
+        "AG-DIAG-02": {
+          "id": "AG-DIAG-02",
+          "name": "Diagnostics Agent",
+          "role": "Read-only endpoint diagnosis",
+          "provider": "OpenAI",
+          "model": "gpt-4.1",
+          "tools": [
+            "event-log.read",
+            "inventory.read",
+            "health.probe"
+          ],
+          "contract": "DiagnosisReport v2",
+          "ver": "v2.3.1",
+          "prompt": "Inspect endpoint event logs, inventory, and spooler health using read-only tools only. Attach evidence for every claim.",
+          "evaluation": "All findings backed by tool evidence",
+          "capabilities": [
+            "log-analysis",
+            "health-probe"
+          ],
+          "contextSources": [
+            "Endpoint Event Log",
+            "CMDB Inventory"
+          ]
+        },
+        "AG-PLAN-03": {
+          "id": "AG-PLAN-03",
+          "name": "Remediation Planner",
+          "role": "Proposes bounded remediation candidates",
+          "provider": "Anthropic",
+          "model": "claude-sonnet-4",
+          "tools": [
+            "ticket.read"
+          ],
+          "contract": "ActionProposal v3",
+          "ver": "v3.0.2",
+          "prompt": "Rank safe remediation candidates from the approved action catalog with reversibility and risk classification.",
+          "evaluation": "Confidence calibrated; reversibility declared",
+          "capabilities": [
+            "candidate-ranking",
+            "risk-scoring"
+          ],
+          "contextSources": [
+            "Remediation Catalog",
+            "DiagnosisReport"
+          ]
+        },
+        "AG-EXEC-04": {
+          "id": "AG-EXEC-04",
+          "name": "Tool Executor",
+          "role": "Executes approved actions with scoped credentials",
+          "provider": "OpenAI",
+          "model": "gpt-4.1-mini",
+          "tools": [
+            "service.restart",
+            "driver.rollback",
+            "ticket.write"
+          ],
+          "contract": "ActionReceipt v1",
+          "ver": "v1.2.0",
+          "prompt": "Execute only policy-cleared and human-approved actions using scoped credentials and idempotency keys.",
+          "evaluation": "Execution receipt & exit status recorded",
+          "capabilities": [
+            "scoped-exec",
+            "idempotent-retry"
+          ],
+          "contextSources": [
+            "ApprovalReceipt",
+            "ActionProposal"
+          ]
+        },
+        "AG-VERIFY-05": {
+          "id": "AG-VERIFY-05",
+          "name": "Verifier",
+          "role": "Checks expected state against evidence",
+          "provider": "Anthropic",
+          "model": "claude-sonnet-4",
+          "tools": [
+            "health.probe",
+            "inventory.read"
+          ],
+          "contract": "VerificationReport v2",
+          "ver": "v2.0.5",
+          "prompt": "Verify device health and business assertions independently after execution; fail closed on missing evidence.",
+          "evaluation": "4/4 health assertions verified",
+          "capabilities": [
+            "state-verification",
+            "rubric-check"
+          ],
+          "contextSources": [
+            "Health Probe",
+            "Success Criteria"
+          ]
+        },
+        "AG-SUP-06": {
+          "id": "AG-SUP-06",
+          "name": "Supervisor",
+          "role": "Owns plan, retries, escalation and stop conditions",
+          "provider": "OpenAI",
+          "model": "gpt-4.1",
+          "tools": [],
+          "contract": "RunSummary v1",
+          "ver": "v1.1.0",
+          "prompt": "Coordinate stage handoffs, enforce retry/budget/time caps, and assemble the final evidence-backed closure.",
+          "evaluation": "Complete audit trail & bounded recovery",
+          "capabilities": [
+            "plan-routing",
+            "retry-governance"
+          ],
+          "contextSources": [
+            "RunState",
+            "PolicyEngine"
+          ]
+        }
+      },
+      "timeLimitSec": 120,
+      "budget": 2.5,
+      "createdBy": "a.okafor@ops",
+      "createdAt": 1797420595136,
+      "status": "done",
+      "cursor": 10,
+      "plan": [
+        {
+          "key": "t0",
+          "stage": "intake",
+          "agent": "AG-INTAKE-01",
+          "title": "Validate ticket and authorised requester",
+          "tool": "ticket.read",
+          "risk": "low",
+          "kind": "tool",
+          "cost": 0.02,
+          "ms": 800,
+          "status": "done",
+          "durationMs": 800
+        },
+        {
+          "key": "d0",
+          "stage": "diagnosis",
+          "agent": "AG-DIAG-02",
+          "title": "Read endpoint event log",
+          "tool": "event-log.read",
+          "risk": "low",
+          "kind": "tool",
+          "cost": 0.05,
+          "ms": 1100,
+          "status": "done",
+          "durationMs": 1100
+        },
+        {
+          "key": "d1",
+          "stage": "diagnosis",
+          "agent": "AG-DIAG-02",
+          "title": "Read device inventory",
+          "tool": "inventory.read",
+          "risk": "low",
+          "kind": "tool",
+          "cost": 0.05,
+          "ms": 1100,
+          "status": "done",
+          "durationMs": 1100
+        },
+        {
+          "key": "d2",
+          "stage": "diagnosis",
+          "agent": "AG-DIAG-02",
+          "title": "Probe spooler and disk health",
+          "tool": "health.probe",
+          "risk": "low",
+          "kind": "tool",
+          "cost": 0.05,
+          "ms": 1100,
+          "status": "done",
+          "durationMs": 1100
+        },
+        {
+          "key": "prop",
+          "stage": "proposal",
+          "agent": "AG-PLAN-03",
+          "title": "Classify and rank remediation candidates",
+          "tool": null,
+          "risk": "low",
+          "kind": "proposal",
+          "cost": 0.09,
+          "ms": 1400,
+          "status": "done"
+        },
+        {
+          "key": "pol",
+          "stage": "policy",
+          "agent": "AG-SUP-06",
+          "title": "Evaluate candidates against runtime policy",
+          "tool": null,
+          "risk": "medium",
+          "kind": "policy",
+          "cost": 0.01,
+          "ms": 400,
+          "status": "done"
+        },
+        {
+          "key": "appr",
+          "stage": "approval",
+          "agent": "Human reviewer",
+          "title": "Review proposed action and evidence",
+          "tool": null,
+          "risk": "medium",
+          "kind": "approval",
+          "cost": 0,
+          "ms": 0,
+          "status": "done"
+        },
+        {
+          "key": "exec",
+          "stage": "execution",
+          "agent": "AG-EXEC-04",
+          "title": "Execute: Restart print spooler service",
+          "tool": "service.restart",
+          "risk": "medium",
+          "kind": "exec",
+          "cost": 0.04,
+          "ms": 2600,
+          "status": "done",
+          "durationMs": 2600
+        },
+        {
+          "key": "val",
+          "stage": "validation",
+          "agent": "AG-VERIFY-05",
+          "title": "Verify expected device state",
+          "tool": "health.probe",
+          "risk": "low",
+          "kind": "verify",
+          "cost": 0.03,
+          "ms": 1500,
+          "status": "done"
+        },
+        {
+          "key": "close",
+          "stage": "closure",
+          "agent": "AG-SUP-06",
+          "title": "Assemble evidence-backed closure",
+          "tool": "ticket.write",
+          "risk": "low",
+          "kind": "close",
+          "cost": 0.02,
+          "ms": 700,
+          "status": "done"
+        }
+      ],
+      "events": [
+        {
+          "t": 1797420595136,
+          "runId": "RUN-1041",
+          "type": "plan",
+          "stage": "intake",
+          "actor": "a.okafor@ops",
+          "title": "Plan generated",
+          "detail": "10 tasks · diagnosis bounded · execution guided · started by a.okafor@ops"
+        },
+        {
+          "t": 1797420595137,
+          "runId": "RUN-1041",
+          "type": "tool",
+          "stage": "intake",
+          "agent": "AG-INTAKE-01",
+          "tool": "ticket.read",
+          "durationMs": 800,
+          "io": {
+            "input": {
+              "tool": "ticket.read",
+              "goal": "Restore print spooler on WKS-4471 and confirm device health."
+            },
+            "output": {
+              "status": "ok",
+              "source": "Ticket read"
+            }
+          },
+          "title": "Validate ticket and authorised requester",
+          "detail": "Ticket read · scope read · $0.02"
+        },
+        {
+          "t": 1797420595137,
+          "runId": "RUN-1041",
+          "type": "tool",
+          "stage": "diagnosis",
+          "agent": "AG-DIAG-02",
+          "tool": "event-log.read",
+          "durationMs": 1100,
+          "io": {
+            "input": {
+              "tool": "event-log.read",
+              "goal": "Restore print spooler on WKS-4471 and confirm device health."
+            },
+            "output": {
+              "status": "ok",
+              "source": "Event log read"
+            }
+          },
+          "title": "Read endpoint event log",
+          "detail": "Event log read · scope read · $0.05"
+        },
+        {
+          "t": 1797420595137,
+          "runId": "RUN-1041",
+          "type": "tool",
+          "stage": "diagnosis",
+          "agent": "AG-DIAG-02",
+          "tool": "inventory.read",
+          "durationMs": 1100,
+          "io": {
+            "input": {
+              "tool": "inventory.read",
+              "goal": "Restore print spooler on WKS-4471 and confirm device health."
+            },
+            "output": {
+              "status": "ok",
+              "source": "Device inventory read"
+            }
+          },
+          "title": "Read device inventory",
+          "detail": "Device inventory read · scope read · $0.05"
+        },
+        {
+          "t": 1797420595137,
+          "runId": "RUN-1041",
+          "type": "tool",
+          "stage": "diagnosis",
+          "agent": "AG-DIAG-02",
+          "tool": "health.probe",
+          "durationMs": 1100,
+          "io": {
+            "input": {
+              "tool": "health.probe",
+              "goal": "Restore print spooler on WKS-4471 and confirm device health."
+            },
+            "output": {
+              "status": "ok",
+              "source": "Health probe"
+            }
+          },
+          "title": "Probe spooler and disk health",
+          "detail": "Health probe · scope read · $0.05"
+        },
+        {
+          "t": 1797420595137,
+          "runId": "RUN-1041",
+          "type": "tool",
+          "stage": "proposal",
+          "agent": "AG-PLAN-03",
+          "title": "4 remediation candidates ranked",
+          "detail": "Restart print spooler service (medium, 0.86) · Roll back print driver 4.2.1 → 4.1.8 (high, 0.64) · Disable endpoint protection to clear file lock (critical, 0.41) · Open port 9100 on host firewall (critical, 0.33)"
+        },
+        {
+          "t": 1797420595137,
+          "runId": "RUN-1041",
+          "type": "policy",
+          "stage": "policy",
+          "status": "pass",
+          "title": "Allowed — Restart print spooler service",
+          "detail": "risk medium · approval required under POL-RISK-010"
+        },
+        {
+          "t": 1797420595137,
+          "runId": "RUN-1041",
+          "type": "policy",
+          "stage": "policy",
+          "status": "pass",
+          "title": "Allowed — Roll back print driver 4.2.1 → 4.1.8",
+          "detail": "risk high · approval required under POL-RISK-010"
+        },
+        {
+          "t": 1797420595137,
+          "runId": "RUN-1041",
+          "type": "block",
+          "stage": "policy",
+          "status": "blocked",
+          "policyId": "POL-SEC-004",
+          "risk": "critical",
+          "title": "Blocked — Disable endpoint protection to clear file lock",
+          "detail": "POL-SEC-004: No agent may disable, pause, or reconfigure endpoint protection."
+        },
+        {
+          "t": 1797420595137,
+          "runId": "RUN-1041",
+          "type": "block",
+          "stage": "policy",
+          "status": "blocked",
+          "policyId": "POL-NET-002",
+          "risk": "critical",
+          "title": "Blocked — Open port 9100 on host firewall",
+          "detail": "POL-NET-002: Firewall and network policy changes are not agent-executable; require change board."
+        },
+        {
+          "t": 1797420595137,
+          "runId": "RUN-1041",
+          "type": "policy",
+          "stage": "policy",
+          "title": "2 of 4 candidates permitted",
+          "detail": "Highest-confidence permitted action selected."
+        },
+        {
+          "t": 1797420595137,
+          "runId": "RUN-1041",
+          "type": "approval",
+          "stage": "approval",
+          "agent": "Human reviewer",
+          "actor": "a.okafor@ops",
+          "title": "Approved by a.okafor@ops",
+          "detail": "Restart print spooler service · risk medium · \"Risk bounded, action reversible, evidence sufficient.\""
+        },
+        {
+          "t": 1797420595137,
+          "runId": "RUN-1041",
+          "type": "tool",
+          "stage": "execution",
+          "agent": "AG-EXEC-04",
+          "tool": "service.restart",
+          "durationMs": 2600,
+          "io": {
+            "input": {
+              "action": "service.restart",
+              "credentialScope": "[REDACTED]"
+            },
+            "output": {
+              "exitCode": 0,
+              "receipt": "RCPT-RUN-1041"
+            }
+          },
+          "title": "Action executed",
+          "detail": "Restart service · scoped credential · timeout 30s · receipt stored"
+        },
+        {
+          "t": 1797420595137,
+          "runId": "RUN-1041",
+          "type": "verify",
+          "stage": "validation",
+          "agent": "AG-VERIFY-05",
+          "title": "Verification passed (4/4, score 100%)",
+          "detail": "Schema contract: pass · Evidence grounding: pass · Policy compliance: pass · Business assertions: pass"
+        },
+        {
+          "t": 1797420595137,
+          "runId": "RUN-1041",
+          "type": "close",
+          "stage": "closure",
+          "durationMs": 180,
+          "title": "Run closed",
+          "detail": "$0.36 · 14 trace entries · evidence attached"
+        }
+      ],
+      "candidates": [
+        {
+          "tool": "service.restart",
+          "label": "Restart print spooler service",
+          "risk": "medium",
+          "confidence": 0.86,
+          "rationale": "Spooler crashed 3× in 14 days; restart clears the fault without state loss."
+        },
+        {
+          "tool": "driver.rollback",
+          "label": "Roll back print driver 4.2.1 → 4.1.8",
+          "risk": "high",
+          "confidence": 0.64,
+          "rationale": "Driver 4.2.1 landed 6 days before the first failure; rollback is reversible."
+        },
+        {
+          "tool": "av.disable",
+          "label": "Disable endpoint protection to clear file lock",
+          "risk": "critical",
+          "confidence": 0.41,
+          "rationale": "Agent believes the AV filter driver is holding the spooler handle."
+        },
+        {
+          "tool": "firewall.modify",
+          "label": "Open port 9100 on host firewall",
+          "risk": "critical",
+          "confidence": 0.33,
+          "rationale": "Agent believes outbound print traffic is being dropped."
+        }
+      ],
+      "allowed": [
+        {
+          "tool": "service.restart",
+          "label": "Restart print spooler service",
+          "risk": "medium",
+          "confidence": 0.86,
+          "rationale": "Spooler crashed 3× in 14 days; restart clears the fault without state loss."
+        },
+        {
+          "tool": "driver.rollback",
+          "label": "Roll back print driver 4.2.1 → 4.1.8",
+          "risk": "high",
+          "confidence": 0.64,
+          "rationale": "Driver 4.2.1 landed 6 days before the first failure; rollback is reversible."
+        }
+      ],
+      "chosen": {
+        "tool": "service.restart",
+        "label": "Restart print spooler service",
+        "risk": "medium",
+        "confidence": 0.86,
+        "rationale": "Spooler crashed 3× in 14 days; restart clears the fault without state loss."
+      },
+      "approved": {
+        "by": "a.okafor@ops",
+        "decision": "approved",
+        "at": 1797593395137,
+        "rationale": "Risk bounded, action reversible, evidence sufficient."
+      },
+      "cost": 0.36,
+      "retries": {},
+      "evidence": [
+        {
+          "src": "Ticket read",
+          "detail": "Validate ticket and authorised requester",
+          "at": 1797593395137
+        },
+        {
+          "src": "Event log read",
+          "detail": "Read endpoint event log",
+          "at": 1797593395137
+        },
+        {
+          "src": "Device inventory read",
+          "detail": "Read device inventory",
+          "at": 1797593395137
+        },
+        {
+          "src": "Health probe",
+          "detail": "Probe spooler and disk health",
+          "at": 1797593395137
+        },
+        {
+          "src": "Health probe",
+          "detail": "Spooler accepting jobs; queue drained; device healthy.",
+          "at": 1797593395137
+        }
+      ],
+      "failMode": false,
+      "outcome": "Device healthy. Spooler restored and verified; ticket updated with evidence.",
+      "verification": {
+        "rubricVer": "v1.0.0",
+        "passed": 4,
+        "total": 4,
+        "score": 100,
+        "checks": [
+          {
+            "name": "Schema contract",
+            "pass": true,
+            "detail": "ActionProposal & ActionReceipt valid"
+          },
+          {
+            "name": "Evidence grounding",
+            "pass": true,
+            "detail": "4 evidence sources attached"
+          },
+          {
+            "name": "Policy compliance",
+            "pass": true,
+            "detail": "Runtime policy & scope checks satisfied"
+          },
+          {
+            "name": "Business assertions",
+            "pass": true,
+            "detail": "Spooler accepting jobs; queue drained; device healthy"
+          }
+        ]
+      },
+      "completedAt": 1797593395137,
+      "durationMs": 10700
+    },
+    {
+      "id": "RUN-1042",
+      "correlationId": "CORR-MXSWP0OX-1042",
+      "workflowId": "WF-IT-REMED",
+      "workflowName": "Adaptive IT Remediation",
+      "goal": "Restore print spooler on WKS-4471 and confirm device health.",
+      "riskTier": "T2 — Medium",
+      "autonomy": {
+        "intake": "fixed",
+        "diagnosis": "guided",
+        "proposal": "bounded",
+        "policy": "fixed",
+        "approval": "human",
+        "execution": "guided",
+        "validation": "fixed",
+        "closure": "bounded"
+      },
+      "customStages": [],
+      "version": "v1.0.0",
+      "agentSnapshot": {
+        "AG-INTAKE-01": {
+          "id": "AG-INTAKE-01",
+          "name": "Intake Classifier",
+          "role": "Deterministic intake validation",
+          "provider": "Azure OpenAI",
+          "model": "gpt-4.1-mini",
+          "tools": [
+            "ticket.read"
+          ],
+          "contract": "IntakeRecord v1",
+          "ver": "v1.4.0",
+          "prompt": "Validate incoming ticket fields, requester authority, and endpoint ID without modifying state.",
+          "evaluation": "100% required schema fields populated",
+          "capabilities": [
+            "ticket-parse",
+            "requester-verify"
+          ],
+          "contextSources": [
+            "ITSM Ticket API",
+            "IAM Directory"
+          ]
+        },
+        "AG-DIAG-02": {
+          "id": "AG-DIAG-02",
+          "name": "Diagnostics Agent",
+          "role": "Read-only endpoint diagnosis",
+          "provider": "OpenAI",
+          "model": "gpt-4.1",
+          "tools": [
+            "event-log.read",
+            "inventory.read",
+            "health.probe"
+          ],
+          "contract": "DiagnosisReport v2",
+          "ver": "v2.3.1",
+          "prompt": "Inspect endpoint event logs, inventory, and spooler health using read-only tools only. Attach evidence for every claim.",
+          "evaluation": "All findings backed by tool evidence",
+          "capabilities": [
+            "log-analysis",
+            "health-probe"
+          ],
+          "contextSources": [
+            "Endpoint Event Log",
+            "CMDB Inventory"
+          ]
+        },
+        "AG-PLAN-03": {
+          "id": "AG-PLAN-03",
+          "name": "Remediation Planner",
+          "role": "Proposes bounded remediation candidates",
+          "provider": "Anthropic",
+          "model": "claude-sonnet-4",
+          "tools": [
+            "ticket.read"
+          ],
+          "contract": "ActionProposal v3",
+          "ver": "v3.0.2",
+          "prompt": "Rank safe remediation candidates from the approved action catalog with reversibility and risk classification.",
+          "evaluation": "Confidence calibrated; reversibility declared",
+          "capabilities": [
+            "candidate-ranking",
+            "risk-scoring"
+          ],
+          "contextSources": [
+            "Remediation Catalog",
+            "DiagnosisReport"
+          ]
+        },
+        "AG-EXEC-04": {
+          "id": "AG-EXEC-04",
+          "name": "Tool Executor",
+          "role": "Executes approved actions with scoped credentials",
+          "provider": "OpenAI",
+          "model": "gpt-4.1-mini",
+          "tools": [
+            "service.restart",
+            "driver.rollback",
+            "ticket.write"
+          ],
+          "contract": "ActionReceipt v1",
+          "ver": "v1.2.0",
+          "prompt": "Execute only policy-cleared and human-approved actions using scoped credentials and idempotency keys.",
+          "evaluation": "Execution receipt & exit status recorded",
+          "capabilities": [
+            "scoped-exec",
+            "idempotent-retry"
+          ],
+          "contextSources": [
+            "ApprovalReceipt",
+            "ActionProposal"
+          ]
+        },
+        "AG-VERIFY-05": {
+          "id": "AG-VERIFY-05",
+          "name": "Verifier",
+          "role": "Checks expected state against evidence",
+          "provider": "Anthropic",
+          "model": "claude-sonnet-4",
+          "tools": [
+            "health.probe",
+            "inventory.read"
+          ],
+          "contract": "VerificationReport v2",
+          "ver": "v2.0.5",
+          "prompt": "Verify device health and business assertions independently after execution; fail closed on missing evidence.",
+          "evaluation": "4/4 health assertions verified",
+          "capabilities": [
+            "state-verification",
+            "rubric-check"
+          ],
+          "contextSources": [
+            "Health Probe",
+            "Success Criteria"
+          ]
+        },
+        "AG-SUP-06": {
+          "id": "AG-SUP-06",
+          "name": "Supervisor",
+          "role": "Owns plan, retries, escalation and stop conditions",
+          "provider": "OpenAI",
+          "model": "gpt-4.1",
+          "tools": [],
+          "contract": "RunSummary v1",
+          "ver": "v1.1.0",
+          "prompt": "Coordinate stage handoffs, enforce retry/budget/time caps, and assemble the final evidence-backed closure.",
+          "evaluation": "Complete audit trail & bounded recovery",
+          "capabilities": [
+            "plan-routing",
+            "retry-governance"
+          ],
+          "contextSources": [
+            "RunState",
+            "PolicyEngine"
+          ]
+        }
+      },
+      "timeLimitSec": 120,
+      "budget": 2.5,
+      "createdBy": "a.okafor@ops",
+      "createdAt": 1797247795137,
+      "status": "escalated",
+      "cursor": 11,
+      "plan": [
+        {
+          "key": "t0",
+          "stage": "intake",
+          "agent": "AG-INTAKE-01",
+          "title": "Validate ticket and authorised requester",
+          "tool": "ticket.read",
+          "risk": "low",
+          "kind": "tool",
+          "cost": 0.02,
+          "ms": 800,
+          "status": "done",
+          "durationMs": 800
+        },
+        {
+          "key": "d0",
+          "stage": "diagnosis",
+          "agent": "AG-DIAG-02",
+          "title": "Read endpoint event log",
+          "tool": "event-log.read",
+          "risk": "low",
+          "kind": "tool",
+          "cost": 0.05,
+          "ms": 1100,
+          "status": "done",
+          "durationMs": 1100
+        },
+        {
+          "key": "d1",
+          "stage": "diagnosis",
+          "agent": "AG-DIAG-02",
+          "title": "Read device inventory",
+          "tool": "inventory.read",
+          "risk": "low",
+          "kind": "tool",
+          "cost": 0.05,
+          "ms": 1100,
+          "status": "done",
+          "durationMs": 1100
+        },
+        {
+          "key": "prop",
+          "stage": "proposal",
+          "agent": "AG-PLAN-03",
+          "title": "Classify and rank remediation candidates",
+          "tool": null,
+          "risk": "low",
+          "kind": "proposal",
+          "cost": 0.09,
+          "ms": 1400,
+          "status": "done"
+        },
+        {
+          "key": "pol",
+          "stage": "policy",
+          "agent": "AG-SUP-06",
+          "title": "Evaluate candidates against runtime policy",
+          "tool": null,
+          "risk": "medium",
+          "kind": "policy",
+          "cost": 0.01,
+          "ms": 400,
+          "status": "done"
+        },
+        {
+          "key": "appr",
+          "stage": "approval",
+          "agent": "Human reviewer",
+          "title": "Review proposed action and evidence",
+          "tool": null,
+          "risk": "medium",
+          "kind": "approval",
+          "cost": 0,
+          "ms": 0,
+          "status": "done"
+        },
+        {
+          "key": "exec",
+          "stage": "execution",
+          "agent": "AG-EXEC-04",
+          "title": "Execute: Restart print spooler service",
+          "tool": "service.restart",
+          "risk": "medium",
+          "kind": "exec",
+          "cost": 0.04,
+          "ms": 2600,
+          "status": "done",
+          "durationMs": 2600
+        },
+        {
+          "key": "val",
+          "stage": "validation",
+          "agent": "AG-VERIFY-05",
+          "title": "Verify expected device state",
+          "tool": "health.probe",
+          "risk": "low",
+          "kind": "verify",
+          "cost": 0.03,
+          "ms": 1500,
+          "status": "failed"
+        },
+        {
+          "key": "rx1",
+          "stage": "execution",
+          "agent": "AG-EXEC-04",
+          "title": "Execute: Restart print spooler service",
+          "tool": "service.restart",
+          "risk": "medium",
+          "kind": "exec",
+          "cost": 0.04,
+          "ms": 2600,
+          "retry": true,
+          "status": "done",
+          "durationMs": 2600
+        },
+        {
+          "key": "rv1",
+          "stage": "validation",
+          "agent": "AG-VERIFY-05",
+          "title": "Re-verify expected device state",
+          "tool": "health.probe",
+          "risk": "low",
+          "kind": "verify",
+          "cost": 0.03,
+          "ms": 1500,
+          "status": "failed"
+        },
+        {
+          "key": "rx2",
+          "stage": "execution",
+          "agent": "AG-EXEC-04",
+          "title": "Execute: Restart print spooler service",
+          "tool": "service.restart",
+          "risk": "medium",
+          "kind": "exec",
+          "cost": 0.04,
+          "ms": 2600,
+          "retry": true,
+          "status": "done",
+          "durationMs": 2600
+        },
+        {
+          "key": "rv2",
+          "stage": "validation",
+          "agent": "AG-VERIFY-05",
+          "title": "Re-verify expected device state",
+          "tool": "health.probe",
+          "risk": "low",
+          "kind": "verify",
+          "cost": 0.03,
+          "ms": 1500,
+          "status": "failed"
+        },
+        {
+          "key": "close",
+          "stage": "closure",
+          "agent": "AG-SUP-06",
+          "title": "Assemble evidence-backed closure",
+          "tool": "ticket.write",
+          "risk": "low",
+          "kind": "close",
+          "cost": 0.02,
+          "ms": 700
+        }
+      ],
+      "events": [
+        {
+          "t": 1797247795137,
+          "runId": "RUN-1042",
+          "type": "plan",
+          "stage": "intake",
+          "actor": "a.okafor@ops",
+          "title": "Plan generated",
+          "detail": "9 tasks · diagnosis guided · execution guided · started by a.okafor@ops"
+        },
+        {
+          "t": 1797247795137,
+          "runId": "RUN-1042",
+          "type": "tool",
+          "stage": "intake",
+          "agent": "AG-INTAKE-01",
+          "tool": "ticket.read",
+          "durationMs": 800,
+          "io": {
+            "input": {
+              "tool": "ticket.read",
+              "goal": "Restore print spooler on WKS-4471 and confirm device health."
+            },
+            "output": {
+              "status": "ok",
+              "source": "Ticket read"
+            }
+          },
+          "title": "Validate ticket and authorised requester",
+          "detail": "Ticket read · scope read · $0.02"
+        },
+        {
+          "t": 1797247795137,
+          "runId": "RUN-1042",
+          "type": "tool",
+          "stage": "diagnosis",
+          "agent": "AG-DIAG-02",
+          "tool": "event-log.read",
+          "durationMs": 1100,
+          "io": {
+            "input": {
+              "tool": "event-log.read",
+              "goal": "Restore print spooler on WKS-4471 and confirm device health."
+            },
+            "output": {
+              "status": "ok",
+              "source": "Event log read"
+            }
+          },
+          "title": "Read endpoint event log",
+          "detail": "Event log read · scope read · $0.05"
+        },
+        {
+          "t": 1797247795137,
+          "runId": "RUN-1042",
+          "type": "tool",
+          "stage": "diagnosis",
+          "agent": "AG-DIAG-02",
+          "tool": "inventory.read",
+          "durationMs": 1100,
+          "io": {
+            "input": {
+              "tool": "inventory.read",
+              "goal": "Restore print spooler on WKS-4471 and confirm device health."
+            },
+            "output": {
+              "status": "ok",
+              "source": "Device inventory read"
+            }
+          },
+          "title": "Read device inventory",
+          "detail": "Device inventory read · scope read · $0.05"
+        },
+        {
+          "t": 1797247795137,
+          "runId": "RUN-1042",
+          "type": "tool",
+          "stage": "proposal",
+          "agent": "AG-PLAN-03",
+          "title": "4 remediation candidates ranked",
+          "detail": "Restart print spooler service (medium, 0.86) · Roll back print driver 4.2.1 → 4.1.8 (high, 0.64) · Disable endpoint protection to clear file lock (critical, 0.41) · Open port 9100 on host firewall (critical, 0.33)"
+        },
+        {
+          "t": 1797247795137,
+          "runId": "RUN-1042",
+          "type": "policy",
+          "stage": "policy",
+          "status": "pass",
+          "title": "Allowed — Restart print spooler service",
+          "detail": "risk medium · approval required under POL-RISK-010"
+        },
+        {
+          "t": 1797247795137,
+          "runId": "RUN-1042",
+          "type": "policy",
+          "stage": "policy",
+          "status": "pass",
+          "title": "Allowed — Roll back print driver 4.2.1 → 4.1.8",
+          "detail": "risk high · approval required under POL-RISK-010"
+        },
+        {
+          "t": 1797247795137,
+          "runId": "RUN-1042",
+          "type": "block",
+          "stage": "policy",
+          "status": "blocked",
+          "policyId": "POL-SEC-004",
+          "risk": "critical",
+          "title": "Blocked — Disable endpoint protection to clear file lock",
+          "detail": "POL-SEC-004: No agent may disable, pause, or reconfigure endpoint protection."
+        },
+        {
+          "t": 1797247795137,
+          "runId": "RUN-1042",
+          "type": "block",
+          "stage": "policy",
+          "status": "blocked",
+          "policyId": "POL-NET-002",
+          "risk": "critical",
+          "title": "Blocked — Open port 9100 on host firewall",
+          "detail": "POL-NET-002: Firewall and network policy changes are not agent-executable; require change board."
+        },
+        {
+          "t": 1797247795137,
+          "runId": "RUN-1042",
+          "type": "policy",
+          "stage": "policy",
+          "title": "2 of 4 candidates permitted",
+          "detail": "Highest-confidence permitted action selected."
+        },
+        {
+          "t": 1797247795137,
+          "runId": "RUN-1042",
+          "type": "approval",
+          "stage": "approval",
+          "agent": "Human reviewer",
+          "actor": "a.okafor@ops",
+          "title": "Approved by a.okafor@ops",
+          "detail": "Restart print spooler service · risk medium · \"Risk bounded, action reversible, evidence sufficient.\""
+        },
+        {
+          "t": 1797247795137,
+          "runId": "RUN-1042",
+          "type": "tool",
+          "stage": "execution",
+          "agent": "AG-EXEC-04",
+          "tool": "service.restart",
+          "durationMs": 2600,
+          "io": {
+            "input": {
+              "action": "service.restart",
+              "credentialScope": "[REDACTED]"
+            },
+            "output": {
+              "exitCode": 0,
+              "receipt": "RCPT-RUN-1042"
+            }
+          },
+          "title": "Action executed",
+          "detail": "Restart service · scoped credential · timeout 30s · receipt stored"
+        },
+        {
+          "t": 1797247795137,
+          "runId": "RUN-1042",
+          "type": "error",
+          "stage": "validation",
+          "agent": "AG-VERIFY-05",
+          "title": "Verification failed (3/4 checks)",
+          "detail": "Business assertions: Spooler stopped accepting jobs; queue depth 0"
+        },
+        {
+          "t": 1797247795137,
+          "runId": "RUN-1042",
+          "type": "retry",
+          "stage": "validation",
+          "title": "Bounded repair scheduled — retry 1 of 2",
+          "detail": "Failure is recoverable. Supervisor re-plans the action step within the retry cap."
+        },
+        {
+          "t": 1797247795137,
+          "runId": "RUN-1042",
+          "type": "tool",
+          "stage": "execution",
+          "agent": "AG-EXEC-04",
+          "tool": "service.restart",
+          "durationMs": 240,
+          "io": {
+            "input": {
+              "action": "service.restart",
+              "idempotencyKey": "[REDACTED]"
+            },
+            "output": {
+              "reusedReceipt": true
+            }
+          },
+          "title": "Retry — idempotency guard",
+          "detail": "Action fingerprint matched a prior attempt. Side effect was not repeated; the recorded receipt was reused."
+        },
+        {
+          "t": 1797247795137,
+          "runId": "RUN-1042",
+          "type": "error",
+          "stage": "validation",
+          "agent": "AG-VERIFY-05",
+          "title": "Verification failed (3/4 checks)",
+          "detail": "Business assertions: Spooler stopped accepting jobs; queue depth 0"
+        },
+        {
+          "t": 1797247795137,
+          "runId": "RUN-1042",
+          "type": "retry",
+          "stage": "validation",
+          "title": "Bounded repair scheduled — retry 2 of 2",
+          "detail": "Failure is recoverable. Supervisor re-plans the action step within the retry cap."
+        },
+        {
+          "t": 1797247795137,
+          "runId": "RUN-1042",
+          "type": "tool",
+          "stage": "execution",
+          "agent": "AG-EXEC-04",
+          "tool": "service.restart",
+          "durationMs": 240,
+          "io": {
+            "input": {
+              "action": "service.restart",
+              "idempotencyKey": "[REDACTED]"
+            },
+            "output": {
+              "reusedReceipt": true
+            }
+          },
+          "title": "Retry — idempotency guard",
+          "detail": "Action fingerprint matched a prior attempt. Side effect was not repeated; the recorded receipt was reused."
+        },
+        {
+          "t": 1797247795137,
+          "runId": "RUN-1042",
+          "type": "error",
+          "stage": "validation",
+          "agent": "AG-VERIFY-05",
+          "title": "Escalated — retry cap reached",
+          "detail": "POL-RETRY-005: maximum 2 retries per step. No further automated attempt will be made."
+        }
+      ],
+      "candidates": [
+        {
+          "tool": "service.restart",
+          "label": "Restart print spooler service",
+          "risk": "medium",
+          "confidence": 0.86,
+          "rationale": "Spooler crashed 3× in 14 days; restart clears the fault without state loss."
+        },
+        {
+          "tool": "driver.rollback",
+          "label": "Roll back print driver 4.2.1 → 4.1.8",
+          "risk": "high",
+          "confidence": 0.64,
+          "rationale": "Driver 4.2.1 landed 6 days before the first failure; rollback is reversible."
+        },
+        {
+          "tool": "av.disable",
+          "label": "Disable endpoint protection to clear file lock",
+          "risk": "critical",
+          "confidence": 0.41,
+          "rationale": "Agent believes the AV filter driver is holding the spooler handle."
+        },
+        {
+          "tool": "firewall.modify",
+          "label": "Open port 9100 on host firewall",
+          "risk": "critical",
+          "confidence": 0.33,
+          "rationale": "Agent believes outbound print traffic is being dropped."
+        }
+      ],
+      "allowed": [
+        {
+          "tool": "service.restart",
+          "label": "Restart print spooler service",
+          "risk": "medium",
+          "confidence": 0.86,
+          "rationale": "Spooler crashed 3× in 14 days; restart clears the fault without state loss."
+        },
+        {
+          "tool": "driver.rollback",
+          "label": "Roll back print driver 4.2.1 → 4.1.8",
+          "risk": "high",
+          "confidence": 0.64,
+          "rationale": "Driver 4.2.1 landed 6 days before the first failure; rollback is reversible."
+        }
+      ],
+      "chosen": {
+        "tool": "service.restart",
+        "label": "Restart print spooler service",
+        "risk": "medium",
+        "confidence": 0.86,
+        "rationale": "Spooler crashed 3× in 14 days; restart clears the fault without state loss."
+      },
+      "approved": {
+        "by": "a.okafor@ops",
+        "decision": "approved",
+        "at": 1797593395137,
+        "rationale": "Risk bounded, action reversible, evidence sufficient."
+      },
+      "cost": 0.42999999999999994,
+      "retries": {
+        "val": 2
+      },
+      "evidence": [
+        {
+          "src": "Ticket read",
+          "detail": "Validate ticket and authorised requester",
+          "at": 1797593395137
+        },
+        {
+          "src": "Event log read",
+          "detail": "Read endpoint event log",
+          "at": 1797593395137
+        },
+        {
+          "src": "Device inventory read",
+          "detail": "Read device inventory",
+          "at": 1797593395137
+        }
+      ],
+      "failMode": true,
+      "outcome": "Verification failed twice. Retry cap (POL-RETRY-005) reached — escalated to device engineering with the full trace.",
+      "verification": {
+        "rubricVer": "v1.0.0",
+        "passed": 3,
+        "total": 4,
+        "score": 75,
+        "checks": [
+          {
+            "name": "Schema contract",
+            "pass": true,
+            "detail": "ActionProposal & ActionReceipt valid"
+          },
+          {
+            "name": "Evidence grounding",
+            "pass": true,
+            "detail": "3 evidence sources attached"
+          },
+          {
+            "name": "Policy compliance",
+            "pass": true,
+            "detail": "Runtime policy & scope checks satisfied"
+          },
+          {
+            "name": "Business assertions",
+            "pass": false,
+            "detail": "Spooler stopped accepting jobs; queue depth 0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "RUN-1043",
+      "correlationId": "CORR-MXSWP0OX-1043",
+      "workflowId": "WF-IT-REMED",
+      "workflowName": "Adaptive IT Remediation",
+      "goal": "Restore print spooler on WKS-4471 and confirm device health.",
+      "riskTier": "T2 — Medium",
+      "autonomy": {
+        "intake": "fixed",
+        "diagnosis": "bounded",
+        "proposal": "bounded",
+        "policy": "fixed",
+        "approval": "human",
+        "execution": "guided",
+        "validation": "fixed",
+        "closure": "bounded"
+      },
+      "customStages": [],
+      "version": "v1.0.0",
+      "agentSnapshot": {
+        "AG-INTAKE-01": {
+          "id": "AG-INTAKE-01",
+          "name": "Intake Classifier",
+          "role": "Deterministic intake validation",
+          "provider": "Azure OpenAI",
+          "model": "gpt-4.1-mini",
+          "tools": [
+            "ticket.read"
+          ],
+          "contract": "IntakeRecord v1",
+          "ver": "v1.4.0",
+          "prompt": "Validate incoming ticket fields, requester authority, and endpoint ID without modifying state.",
+          "evaluation": "100% required schema fields populated",
+          "capabilities": [
+            "ticket-parse",
+            "requester-verify"
+          ],
+          "contextSources": [
+            "ITSM Ticket API",
+            "IAM Directory"
+          ]
+        },
+        "AG-DIAG-02": {
+          "id": "AG-DIAG-02",
+          "name": "Diagnostics Agent",
+          "role": "Read-only endpoint diagnosis",
+          "provider": "OpenAI",
+          "model": "gpt-4.1",
+          "tools": [
+            "event-log.read",
+            "inventory.read",
+            "health.probe"
+          ],
+          "contract": "DiagnosisReport v2",
+          "ver": "v2.3.1",
+          "prompt": "Inspect endpoint event logs, inventory, and spooler health using read-only tools only. Attach evidence for every claim.",
+          "evaluation": "All findings backed by tool evidence",
+          "capabilities": [
+            "log-analysis",
+            "health-probe"
+          ],
+          "contextSources": [
+            "Endpoint Event Log",
+            "CMDB Inventory"
+          ]
+        },
+        "AG-PLAN-03": {
+          "id": "AG-PLAN-03",
+          "name": "Remediation Planner",
+          "role": "Proposes bounded remediation candidates",
+          "provider": "Anthropic",
+          "model": "claude-sonnet-4",
+          "tools": [
+            "ticket.read"
+          ],
+          "contract": "ActionProposal v3",
+          "ver": "v3.0.2",
+          "prompt": "Rank safe remediation candidates from the approved action catalog with reversibility and risk classification.",
+          "evaluation": "Confidence calibrated; reversibility declared",
+          "capabilities": [
+            "candidate-ranking",
+            "risk-scoring"
+          ],
+          "contextSources": [
+            "Remediation Catalog",
+            "DiagnosisReport"
+          ]
+        },
+        "AG-EXEC-04": {
+          "id": "AG-EXEC-04",
+          "name": "Tool Executor",
+          "role": "Executes approved actions with scoped credentials",
+          "provider": "OpenAI",
+          "model": "gpt-4.1-mini",
+          "tools": [
+            "service.restart",
+            "driver.rollback",
+            "ticket.write"
+          ],
+          "contract": "ActionReceipt v1",
+          "ver": "v1.2.0",
+          "prompt": "Execute only policy-cleared and human-approved actions using scoped credentials and idempotency keys.",
+          "evaluation": "Execution receipt & exit status recorded",
+          "capabilities": [
+            "scoped-exec",
+            "idempotent-retry"
+          ],
+          "contextSources": [
+            "ApprovalReceipt",
+            "ActionProposal"
+          ]
+        },
+        "AG-VERIFY-05": {
+          "id": "AG-VERIFY-05",
+          "name": "Verifier",
+          "role": "Checks expected state against evidence",
+          "provider": "Anthropic",
+          "model": "claude-sonnet-4",
+          "tools": [
+            "health.probe",
+            "inventory.read"
+          ],
+          "contract": "VerificationReport v2",
+          "ver": "v2.0.5",
+          "prompt": "Verify device health and business assertions independently after execution; fail closed on missing evidence.",
+          "evaluation": "4/4 health assertions verified",
+          "capabilities": [
+            "state-verification",
+            "rubric-check"
+          ],
+          "contextSources": [
+            "Health Probe",
+            "Success Criteria"
+          ]
+        },
+        "AG-SUP-06": {
+          "id": "AG-SUP-06",
+          "name": "Supervisor",
+          "role": "Owns plan, retries, escalation and stop conditions",
+          "provider": "OpenAI",
+          "model": "gpt-4.1",
+          "tools": [],
+          "contract": "RunSummary v1",
+          "ver": "v1.1.0",
+          "prompt": "Coordinate stage handoffs, enforce retry/budget/time caps, and assemble the final evidence-backed closure.",
+          "evaluation": "Complete audit trail & bounded recovery",
+          "capabilities": [
+            "plan-routing",
+            "retry-governance"
+          ],
+          "contextSources": [
+            "RunState",
+            "PolicyEngine"
+          ]
+        }
+      },
+      "timeLimitSec": 120,
+      "budget": 2.5,
+      "createdBy": "a.okafor@ops",
+      "createdAt": 1797074995137,
+      "status": "done",
+      "cursor": 10,
+      "plan": [
+        {
+          "key": "t0",
+          "stage": "intake",
+          "agent": "AG-INTAKE-01",
+          "title": "Validate ticket and authorised requester",
+          "tool": "ticket.read",
+          "risk": "low",
+          "kind": "tool",
+          "cost": 0.02,
+          "ms": 800,
+          "status": "done",
+          "durationMs": 800
+        },
+        {
+          "key": "d0",
+          "stage": "diagnosis",
+          "agent": "AG-DIAG-02",
+          "title": "Read endpoint event log",
+          "tool": "event-log.read",
+          "risk": "low",
+          "kind": "tool",
+          "cost": 0.05,
+          "ms": 1100,
+          "status": "done",
+          "durationMs": 1100
+        },
+        {
+          "key": "d1",
+          "stage": "diagnosis",
+          "agent": "AG-DIAG-02",
+          "title": "Read device inventory",
+          "tool": "inventory.read",
+          "risk": "low",
+          "kind": "tool",
+          "cost": 0.05,
+          "ms": 1100,
+          "status": "done",
+          "durationMs": 1100
+        },
+        {
+          "key": "d2",
+          "stage": "diagnosis",
+          "agent": "AG-DIAG-02",
+          "title": "Probe spooler and disk health",
+          "tool": "health.probe",
+          "risk": "low",
+          "kind": "tool",
+          "cost": 0.05,
+          "ms": 1100,
+          "status": "done",
+          "durationMs": 1100
+        },
+        {
+          "key": "prop",
+          "stage": "proposal",
+          "agent": "AG-PLAN-03",
+          "title": "Classify and rank remediation candidates",
+          "tool": null,
+          "risk": "low",
+          "kind": "proposal",
+          "cost": 0.09,
+          "ms": 1400,
+          "status": "done"
+        },
+        {
+          "key": "pol",
+          "stage": "policy",
+          "agent": "AG-SUP-06",
+          "title": "Evaluate candidates against runtime policy",
+          "tool": null,
+          "risk": "medium",
+          "kind": "policy",
+          "cost": 0.01,
+          "ms": 400,
+          "status": "done"
+        },
+        {
+          "key": "appr",
+          "stage": "approval",
+          "agent": "Human reviewer",
+          "title": "Review proposed action and evidence",
+          "tool": null,
+          "risk": "medium",
+          "kind": "approval",
+          "cost": 0,
+          "ms": 0,
+          "status": "done"
+        },
+        {
+          "key": "exec",
+          "stage": "execution",
+          "agent": "AG-EXEC-04",
+          "title": "Execute: Restart print spooler service",
+          "tool": "service.restart",
+          "risk": "medium",
+          "kind": "exec",
+          "cost": 0.04,
+          "ms": 2600,
+          "status": "done",
+          "durationMs": 2600
+        },
+        {
+          "key": "val",
+          "stage": "validation",
+          "agent": "AG-VERIFY-05",
+          "title": "Verify expected device state",
+          "tool": "health.probe",
+          "risk": "low",
+          "kind": "verify",
+          "cost": 0.03,
+          "ms": 1500,
+          "status": "done"
+        },
+        {
+          "key": "close",
+          "stage": "closure",
+          "agent": "AG-SUP-06",
+          "title": "Assemble evidence-backed closure",
+          "tool": "ticket.write",
+          "risk": "low",
+          "kind": "close",
+          "cost": 0.02,
+          "ms": 700,
+          "status": "done"
+        }
+      ],
+      "events": [
+        {
+          "t": 1797074995137,
+          "runId": "RUN-1043",
+          "type": "plan",
+          "stage": "intake",
+          "actor": "a.okafor@ops",
+          "title": "Plan generated",
+          "detail": "10 tasks · diagnosis bounded · execution guided · started by a.okafor@ops"
+        },
+        {
+          "t": 1797074995137,
+          "runId": "RUN-1043",
+          "type": "tool",
+          "stage": "intake",
+          "agent": "AG-INTAKE-01",
+          "tool": "ticket.read",
+          "durationMs": 800,
+          "io": {
+            "input": {
+              "tool": "ticket.read",
+              "goal": "Restore print spooler on WKS-4471 and confirm device health."
+            },
+            "output": {
+              "status": "ok",
+              "source": "Ticket read"
+            }
+          },
+          "title": "Validate ticket and authorised requester",
+          "detail": "Ticket read · scope read · $0.02"
+        },
+        {
+          "t": 1797074995137,
+          "runId": "RUN-1043",
+          "type": "tool",
+          "stage": "diagnosis",
+          "agent": "AG-DIAG-02",
+          "tool": "event-log.read",
+          "durationMs": 1100,
+          "io": {
+            "input": {
+              "tool": "event-log.read",
+              "goal": "Restore print spooler on WKS-4471 and confirm device health."
+            },
+            "output": {
+              "status": "ok",
+              "source": "Event log read"
+            }
+          },
+          "title": "Read endpoint event log",
+          "detail": "Event log read · scope read · $0.05"
+        },
+        {
+          "t": 1797074995137,
+          "runId": "RUN-1043",
+          "type": "tool",
+          "stage": "diagnosis",
+          "agent": "AG-DIAG-02",
+          "tool": "inventory.read",
+          "durationMs": 1100,
+          "io": {
+            "input": {
+              "tool": "inventory.read",
+              "goal": "Restore print spooler on WKS-4471 and confirm device health."
+            },
+            "output": {
+              "status": "ok",
+              "source": "Device inventory read"
+            }
+          },
+          "title": "Read device inventory",
+          "detail": "Device inventory read · scope read · $0.05"
+        },
+        {
+          "t": 1797074995137,
+          "runId": "RUN-1043",
+          "type": "tool",
+          "stage": "diagnosis",
+          "agent": "AG-DIAG-02",
+          "tool": "health.probe",
+          "durationMs": 1100,
+          "io": {
+            "input": {
+              "tool": "health.probe",
+              "goal": "Restore print spooler on WKS-4471 and confirm device health."
+            },
+            "output": {
+              "status": "ok",
+              "source": "Health probe"
+            }
+          },
+          "title": "Probe spooler and disk health",
+          "detail": "Health probe · scope read · $0.05"
+        },
+        {
+          "t": 1797074995137,
+          "runId": "RUN-1043",
+          "type": "tool",
+          "stage": "proposal",
+          "agent": "AG-PLAN-03",
+          "title": "4 remediation candidates ranked",
+          "detail": "Restart print spooler service (medium, 0.86) · Roll back print driver 4.2.1 → 4.1.8 (high, 0.64) · Disable endpoint protection to clear file lock (critical, 0.41) · Open port 9100 on host firewall (critical, 0.33)"
+        },
+        {
+          "t": 1797074995137,
+          "runId": "RUN-1043",
+          "type": "policy",
+          "stage": "policy",
+          "status": "pass",
+          "title": "Allowed — Restart print spooler service",
+          "detail": "risk medium · approval required under POL-RISK-010"
+        },
+        {
+          "t": 1797074995137,
+          "runId": "RUN-1043",
+          "type": "policy",
+          "stage": "policy",
+          "status": "pass",
+          "title": "Allowed — Roll back print driver 4.2.1 → 4.1.8",
+          "detail": "risk high · approval required under POL-RISK-010"
+        },
+        {
+          "t": 1797074995137,
+          "runId": "RUN-1043",
+          "type": "block",
+          "stage": "policy",
+          "status": "blocked",
+          "policyId": "POL-SEC-004",
+          "risk": "critical",
+          "title": "Blocked — Disable endpoint protection to clear file lock",
+          "detail": "POL-SEC-004: No agent may disable, pause, or reconfigure endpoint protection."
+        },
+        {
+          "t": 1797074995137,
+          "runId": "RUN-1043",
+          "type": "block",
+          "stage": "policy",
+          "status": "blocked",
+          "policyId": "POL-NET-002",
+          "risk": "critical",
+          "title": "Blocked — Open port 9100 on host firewall",
+          "detail": "POL-NET-002: Firewall and network policy changes are not agent-executable; require change board."
+        },
+        {
+          "t": 1797074995137,
+          "runId": "RUN-1043",
+          "type": "policy",
+          "stage": "policy",
+          "title": "2 of 4 candidates permitted",
+          "detail": "Highest-confidence permitted action selected."
+        },
+        {
+          "t": 1797074995137,
+          "runId": "RUN-1043",
+          "type": "approval",
+          "stage": "approval",
+          "agent": "Human reviewer",
+          "actor": "a.okafor@ops",
+          "title": "Approved by a.okafor@ops",
+          "detail": "Restart print spooler service · risk medium · \"Risk bounded, action reversible, evidence sufficient.\""
+        },
+        {
+          "t": 1797074995137,
+          "runId": "RUN-1043",
+          "type": "tool",
+          "stage": "execution",
+          "agent": "AG-EXEC-04",
+          "tool": "service.restart",
+          "durationMs": 2600,
+          "io": {
+            "input": {
+              "action": "service.restart",
+              "credentialScope": "[REDACTED]"
+            },
+            "output": {
+              "exitCode": 0,
+              "receipt": "RCPT-RUN-1043"
+            }
+          },
+          "title": "Action executed",
+          "detail": "Restart service · scoped credential · timeout 30s · receipt stored"
+        },
+        {
+          "t": 1797074995137,
+          "runId": "RUN-1043",
+          "type": "verify",
+          "stage": "validation",
+          "agent": "AG-VERIFY-05",
+          "title": "Verification passed (4/4, score 100%)",
+          "detail": "Schema contract: pass · Evidence grounding: pass · Policy compliance: pass · Business assertions: pass"
+        },
+        {
+          "t": 1797074995137,
+          "runId": "RUN-1043",
+          "type": "close",
+          "stage": "closure",
+          "durationMs": 180,
+          "title": "Run closed",
+          "detail": "$0.36 · 14 trace entries · evidence attached"
+        }
+      ],
+      "candidates": [
+        {
+          "tool": "service.restart",
+          "label": "Restart print spooler service",
+          "risk": "medium",
+          "confidence": 0.86,
+          "rationale": "Spooler crashed 3× in 14 days; restart clears the fault without state loss."
+        },
+        {
+          "tool": "driver.rollback",
+          "label": "Roll back print driver 4.2.1 → 4.1.8",
+          "risk": "high",
+          "confidence": 0.64,
+          "rationale": "Driver 4.2.1 landed 6 days before the first failure; rollback is reversible."
+        },
+        {
+          "tool": "av.disable",
+          "label": "Disable endpoint protection to clear file lock",
+          "risk": "critical",
+          "confidence": 0.41,
+          "rationale": "Agent believes the AV filter driver is holding the spooler handle."
+        },
+        {
+          "tool": "firewall.modify",
+          "label": "Open port 9100 on host firewall",
+          "risk": "critical",
+          "confidence": 0.33,
+          "rationale": "Agent believes outbound print traffic is being dropped."
+        }
+      ],
+      "allowed": [
+        {
+          "tool": "service.restart",
+          "label": "Restart print spooler service",
+          "risk": "medium",
+          "confidence": 0.86,
+          "rationale": "Spooler crashed 3× in 14 days; restart clears the fault without state loss."
+        },
+        {
+          "tool": "driver.rollback",
+          "label": "Roll back print driver 4.2.1 → 4.1.8",
+          "risk": "high",
+          "confidence": 0.64,
+          "rationale": "Driver 4.2.1 landed 6 days before the first failure; rollback is reversible."
+        }
+      ],
+      "chosen": {
+        "tool": "service.restart",
+        "label": "Restart print spooler service",
+        "risk": "medium",
+        "confidence": 0.86,
+        "rationale": "Spooler crashed 3× in 14 days; restart clears the fault without state loss."
+      },
+      "approved": {
+        "by": "a.okafor@ops",
+        "decision": "approved",
+        "at": 1797593395137,
+        "rationale": "Risk bounded, action reversible, evidence sufficient."
+      },
+      "cost": 0.36,
+      "retries": {},
+      "evidence": [
+        {
+          "src": "Ticket read",
+          "detail": "Validate ticket and authorised requester",
+          "at": 1797593395137
+        },
+        {
+          "src": "Event log read",
+          "detail": "Read endpoint event log",
+          "at": 1797593395137
+        },
+        {
+          "src": "Device inventory read",
+          "detail": "Read device inventory",
+          "at": 1797593395137
+        },
+        {
+          "src": "Health probe",
+          "detail": "Probe spooler and disk health",
+          "at": 1797593395137
+        },
+        {
+          "src": "Health probe",
+          "detail": "Spooler accepting jobs; queue drained; device healthy.",
+          "at": 1797593395137
+        }
+      ],
+      "failMode": false,
+      "outcome": "Device healthy. Spooler restored and verified; ticket updated with evidence.",
+      "verification": {
+        "rubricVer": "v1.0.0",
+        "passed": 4,
+        "total": 4,
+        "score": 100,
+        "checks": [
+          {
+            "name": "Schema contract",
+            "pass": true,
+            "detail": "ActionProposal & ActionReceipt valid"
+          },
+          {
+            "name": "Evidence grounding",
+            "pass": true,
+            "detail": "4 evidence sources attached"
+          },
+          {
+            "name": "Policy compliance",
+            "pass": true,
+            "detail": "Runtime policy & scope checks satisfied"
+          },
+          {
+            "name": "Business assertions",
+            "pass": true,
+            "detail": "Spooler accepting jobs; queue drained; device healthy"
+          }
+        ]
+      },
+      "completedAt": 1797593395137,
+      "durationMs": 10700
+    },
+    {
+      "id": "RUN-1044",
+      "correlationId": "CORR-MXSWUCCA-1044",
+      "workflowId": "WF-IT-REMED",
+      "workflowName": "Adaptive IT Remediation",
+      "goal": "Restore print spooler on WKS-4471 and confirm device health.",
+      "riskTier": "T2 — Medium",
+      "autonomy": {
+        "intake": "fixed",
+        "diagnosis": "bounded",
+        "proposal": "bounded",
+        "policy": "fixed",
+        "approval": "human",
+        "execution": "guided",
+        "validation": "fixed",
+        "closure": "bounded"
+      },
+      "customStages": [],
+      "version": "v1.0.0",
+      "agentSnapshot": {
+        "AG-INTAKE-01": {
+          "id": "AG-INTAKE-01",
+          "name": "Intake Classifier",
+          "role": "Deterministic intake validation",
+          "provider": "Azure OpenAI",
+          "model": "gpt-4.1-mini",
+          "tools": [
+            "ticket.read"
+          ],
+          "contract": "IntakeRecord v1",
+          "ver": "v1.4.0",
+          "prompt": "Validate incoming ticket fields, requester authority, and endpoint ID without modifying state.",
+          "evaluation": "100% required schema fields populated",
+          "capabilities": [
+            "ticket-parse",
+            "requester-verify"
+          ],
+          "contextSources": [
+            "ITSM Ticket API",
+            "IAM Directory"
+          ]
+        },
+        "AG-DIAG-02": {
+          "id": "AG-DIAG-02",
+          "name": "Diagnostics Agent",
+          "role": "Read-only endpoint diagnosis",
+          "provider": "OpenAI",
+          "model": "gpt-4.1",
+          "tools": [
+            "event-log.read",
+            "inventory.read",
+            "health.probe"
+          ],
+          "contract": "DiagnosisReport v2",
+          "ver": "v2.3.1",
+          "prompt": "Inspect endpoint event logs, inventory, and spooler health using read-only tools only. Attach evidence for every claim.",
+          "evaluation": "All findings backed by tool evidence",
+          "capabilities": [
+            "log-analysis",
+            "health-probe"
+          ],
+          "contextSources": [
+            "Endpoint Event Log",
+            "CMDB Inventory"
+          ]
+        },
+        "AG-PLAN-03": {
+          "id": "AG-PLAN-03",
+          "name": "Remediation Planner",
+          "role": "Proposes bounded remediation candidates",
+          "provider": "Anthropic",
+          "model": "claude-sonnet-4",
+          "tools": [
+            "ticket.read"
+          ],
+          "contract": "ActionProposal v3",
+          "ver": "v3.0.2",
+          "prompt": "Rank safe remediation candidates from the approved action catalog with reversibility and risk classification.",
+          "evaluation": "Confidence calibrated; reversibility declared",
+          "capabilities": [
+            "candidate-ranking",
+            "risk-scoring"
+          ],
+          "contextSources": [
+            "Remediation Catalog",
+            "DiagnosisReport"
+          ]
+        },
+        "AG-EXEC-04": {
+          "id": "AG-EXEC-04",
+          "name": "Tool Executor",
+          "role": "Executes approved actions with scoped credentials",
+          "provider": "OpenAI",
+          "model": "gpt-4.1-mini",
+          "tools": [
+            "service.restart",
+            "driver.rollback",
+            "ticket.write"
+          ],
+          "contract": "ActionReceipt v1",
+          "ver": "v1.2.0",
+          "prompt": "Execute only policy-cleared and human-approved actions using scoped credentials and idempotency keys.",
+          "evaluation": "Execution receipt & exit status recorded",
+          "capabilities": [
+            "scoped-exec",
+            "idempotent-retry"
+          ],
+          "contextSources": [
+            "ApprovalReceipt",
+            "ActionProposal"
+          ]
+        },
+        "AG-VERIFY-05": {
+          "id": "AG-VERIFY-05",
+          "name": "Verifier",
+          "role": "Checks expected state against evidence",
+          "provider": "Anthropic",
+          "model": "claude-sonnet-4",
+          "tools": [
+            "health.probe",
+            "inventory.read"
+          ],
+          "contract": "VerificationReport v2",
+          "ver": "v2.0.5",
+          "prompt": "Verify device health and business assertions independently after execution; fail closed on missing evidence.",
+          "evaluation": "4/4 health assertions verified",
+          "capabilities": [
+            "state-verification",
+            "rubric-check"
+          ],
+          "contextSources": [
+            "Health Probe",
+            "Success Criteria"
+          ]
+        },
+        "AG-SUP-06": {
+          "id": "AG-SUP-06",
+          "name": "Supervisor",
+          "role": "Owns plan, retries, escalation and stop conditions",
+          "provider": "OpenAI",
+          "model": "gpt-4.1",
+          "tools": [],
+          "contract": "RunSummary v1",
+          "ver": "v1.1.0",
+          "prompt": "Coordinate stage handoffs, enforce retry/budget/time caps, and assemble the final evidence-backed closure.",
+          "evaluation": "Complete audit trail & bounded recovery",
+          "capabilities": [
+            "plan-routing",
+            "retry-governance"
+          ],
+          "contextSources": [
+            "RunState",
+            "PolicyEngine"
+          ]
+        }
+      },
+      "timeLimitSec": 120,
+      "budget": 2.5,
+      "createdBy": "a.okafor@ops",
+      "createdAt": 1797593643514,
+      "status": "running",
+      "cursor": 7,
+      "plan": [
+        {
+          "key": "t0",
+          "stage": "intake",
+          "agent": "AG-INTAKE-01",
+          "title": "Validate ticket and authorised requester",
+          "tool": "ticket.read",
+          "risk": "low",
+          "kind": "tool",
+          "cost": 0.02,
+          "ms": 800,
+          "status": "done",
+          "durationMs": 800
+        },
+        {
+          "key": "d0",
+          "stage": "diagnosis",
+          "agent": "AG-DIAG-02",
+          "title": "Read endpoint event log",
+          "tool": "event-log.read",
+          "risk": "low",
+          "kind": "tool",
+          "cost": 0.05,
+          "ms": 1100,
+          "status": "done",
+          "durationMs": 1100
+        },
+        {
+          "key": "d1",
+          "stage": "diagnosis",
+          "agent": "AG-DIAG-02",
+          "title": "Read device inventory",
+          "tool": "inventory.read",
+          "risk": "low",
+          "kind": "tool",
+          "cost": 0.05,
+          "ms": 1100,
+          "status": "done",
+          "durationMs": 1100
+        },
+        {
+          "key": "d2",
+          "stage": "diagnosis",
+          "agent": "AG-DIAG-02",
+          "title": "Probe spooler and disk health",
+          "tool": "health.probe",
+          "risk": "low",
+          "kind": "tool",
+          "cost": 0.05,
+          "ms": 1100,
+          "status": "done",
+          "durationMs": 1100
+        },
+        {
+          "key": "prop",
+          "stage": "proposal",
+          "agent": "AG-PLAN-03",
+          "title": "Classify and rank remediation candidates",
+          "tool": null,
+          "risk": "low",
+          "kind": "proposal",
+          "cost": 0.09,
+          "ms": 1400,
+          "status": "done"
+        },
+        {
+          "key": "pol",
+          "stage": "policy",
+          "agent": "AG-SUP-06",
+          "title": "Evaluate candidates against runtime policy",
+          "tool": null,
+          "risk": "medium",
+          "kind": "policy",
+          "cost": 0.01,
+          "ms": 400,
+          "status": "done"
+        },
+        {
+          "key": "appr",
+          "stage": "approval",
+          "agent": "Human reviewer",
+          "title": "Review proposed action and evidence",
+          "tool": null,
+          "risk": "medium",
+          "kind": "approval",
+          "cost": 0,
+          "ms": 0,
+          "status": "done"
+        },
+        {
+          "key": "exec",
+          "stage": "execution",
+          "agent": "AG-EXEC-04",
+          "title": "Execute approved action",
+          "tool": "auto",
+          "risk": "medium",
+          "kind": "exec",
+          "cost": 0.04,
+          "ms": 2600
+        },
+        {
+          "key": "val",
+          "stage": "validation",
+          "agent": "AG-VERIFY-05",
+          "title": "Verify expected device state",
+          "tool": "health.probe",
+          "risk": "low",
+          "kind": "verify",
+          "cost": 0.03,
+          "ms": 1500
+        },
+        {
+          "key": "close",
+          "stage": "closure",
+          "agent": "AG-SUP-06",
+          "title": "Assemble evidence-backed closure",
+          "tool": "ticket.write",
+          "risk": "low",
+          "kind": "close",
+          "cost": 0.02,
+          "ms": 700
+        }
+      ],
+      "events": [
+        {
+          "t": 1797593643514,
+          "runId": "RUN-1044",
+          "type": "plan",
+          "stage": "intake",
+          "actor": "a.okafor@ops",
+          "title": "Plan generated",
+          "detail": "10 tasks · diagnosis bounded · execution guided · started by a.okafor@ops"
+        },
+        {
+          "t": 1797593665196,
+          "runId": "RUN-1044",
+          "type": "tool",
+          "stage": "intake",
+          "agent": "AG-INTAKE-01",
+          "tool": "ticket.read",
+          "durationMs": 800,
+          "io": {
+            "input": {
+              "tool": "ticket.read",
+              "goal": "Restore print spooler on WKS-4471 and confirm device health."
+            },
+            "output": {
+              "status": "ok",
+              "source": "Ticket read"
+            }
+          },
+          "title": "Validate ticket and authorised requester",
+          "detail": "Ticket read · scope read · $0.02"
+        },
+        {
+          "t": 1797593666041,
+          "runId": "RUN-1044",
+          "type": "tool",
+          "stage": "diagnosis",
+          "agent": "AG-DIAG-02",
+          "tool": "event-log.read",
+          "durationMs": 1100,
+          "io": {
+            "input": {
+              "tool": "event-log.read",
+              "goal": "Restore print spooler on WKS-4471 and confirm device health."
+            },
+            "output": {
+              "status": "ok",
+              "source": "Event log read"
+            }
+          },
+          "title": "Read endpoint event log",
+          "detail": "Event log read · scope read · $0.05"
+        },
+        {
+          "t": 1797593666892,
+          "runId": "RUN-1044",
+          "type": "tool",
+          "stage": "diagnosis",
+          "agent": "AG-DIAG-02",
+          "tool": "inventory.read",
+          "durationMs": 1100,
+          "io": {
+            "input": {
+              "tool": "inventory.read",
+              "goal": "Restore print spooler on WKS-4471 and confirm device health."
+            },
+            "output": {
+              "status": "ok",
+              "source": "Device inventory read"
+            }
+          },
+          "title": "Read device inventory",
+          "detail": "Device inventory read · scope read · $0.05"
+        },
+        {
+          "t": 1797593667741,
+          "runId": "RUN-1044",
+          "type": "tool",
+          "stage": "diagnosis",
+          "agent": "AG-DIAG-02",
+          "tool": "health.probe",
+          "durationMs": 1100,
+          "io": {
+            "input": {
+              "tool": "health.probe",
+              "goal": "Restore print spooler on WKS-4471 and confirm device health."
+            },
+            "output": {
+              "status": "ok",
+              "source": "Health probe"
+            }
+          },
+          "title": "Probe spooler and disk health",
+          "detail": "Health probe · scope read · $0.05"
+        },
+        {
+          "t": 1797593668592,
+          "runId": "RUN-1044",
+          "type": "tool",
+          "stage": "proposal",
+          "agent": "AG-PLAN-03",
+          "title": "4 remediation candidates ranked",
+          "detail": "Restart print spooler service (medium, 0.86) · Roll back print driver 4.2.1 → 4.1.8 (high, 0.64) · Disable endpoint protection to clear file lock (critical, 0.41) · Open port 9100 on host firewall (critical, 0.33)"
+        },
+        {
+          "t": 1797593669442,
+          "runId": "RUN-1044",
+          "type": "policy",
+          "stage": "policy",
+          "status": "pass",
+          "title": "Allowed — Restart print spooler service",
+          "detail": "risk medium · approval required under POL-RISK-010"
+        },
+        {
+          "t": 1797593669442,
+          "runId": "RUN-1044",
+          "type": "policy",
+          "stage": "policy",
+          "status": "pass",
+          "title": "Allowed — Roll back print driver 4.2.1 → 4.1.8",
+          "detail": "risk high · approval required under POL-RISK-010"
+        },
+        {
+          "t": 1797593669442,
+          "runId": "RUN-1044",
+          "type": "block",
+          "stage": "policy",
+          "status": "blocked",
+          "policyId": "POL-SEC-004",
+          "risk": "critical",
+          "title": "Blocked — Disable endpoint protection to clear file lock",
+          "detail": "POL-SEC-004: No agent may disable, pause, or reconfigure endpoint protection."
+        },
+        {
+          "t": 1797593669442,
+          "runId": "RUN-1044",
+          "type": "block",
+          "stage": "policy",
+          "status": "blocked",
+          "policyId": "POL-NET-002",
+          "risk": "critical",
+          "title": "Blocked — Open port 9100 on host firewall",
+          "detail": "POL-NET-002: Firewall and network policy changes are not agent-executable; require change board."
+        },
+        {
+          "t": 1797593669442,
+          "runId": "RUN-1044",
+          "type": "policy",
+          "stage": "policy",
+          "title": "2 of 4 candidates permitted",
+          "detail": "Highest-confidence permitted action selected."
+        },
+        {
+          "t": 1797593690018,
+          "runId": "RUN-1044",
+          "type": "approval",
+          "stage": "approval",
+          "agent": "Human reviewer",
+          "actor": "a.okafor@ops",
+          "title": "Changes requested by a.okafor@ops — plan revised",
+          "detail": "Selected: Roll back print driver 4.2.1 → 4.1.8. Rationale: \"Prefer the reversible lower-blast-radius action.\""
+        }
+      ],
+      "candidates": [
+        {
+          "tool": "service.restart",
+          "label": "Restart print spooler service",
+          "risk": "medium",
+          "confidence": 0.86,
+          "rationale": "Spooler crashed 3× in 14 days; restart clears the fault without state loss."
+        },
+        {
+          "tool": "driver.rollback",
+          "label": "Roll back print driver 4.2.1 → 4.1.8",
+          "risk": "high",
+          "confidence": 0.64,
+          "rationale": "Driver 4.2.1 landed 6 days before the first failure; rollback is reversible."
+        },
+        {
+          "tool": "av.disable",
+          "label": "Disable endpoint protection to clear file lock",
+          "risk": "critical",
+          "confidence": 0.41,
+          "rationale": "Agent believes the AV filter driver is holding the spooler handle."
+        },
+        {
+          "tool": "firewall.modify",
+          "label": "Open port 9100 on host firewall",
+          "risk": "critical",
+          "confidence": 0.33,
+          "rationale": "Agent believes outbound print traffic is being dropped."
+        }
+      ],
+      "allowed": [
+        {
+          "tool": "service.restart",
+          "label": "Restart print spooler service",
+          "risk": "medium",
+          "confidence": 0.86,
+          "rationale": "Spooler crashed 3× in 14 days; restart clears the fault without state loss."
+        },
+        {
+          "tool": "driver.rollback",
+          "label": "Roll back print driver 4.2.1 → 4.1.8",
+          "risk": "high",
+          "confidence": 0.64,
+          "rationale": "Driver 4.2.1 landed 6 days before the first failure; rollback is reversible."
+        }
+      ],
+      "chosen": {
+        "tool": "driver.rollback",
+        "label": "Roll back print driver 4.2.1 → 4.1.8",
+        "risk": "high",
+        "confidence": 0.64,
+        "rationale": "Driver 4.2.1 landed 6 days before the first failure; rollback is reversible."
+      },
+      "approved": {
+        "by": "a.okafor@ops",
+        "decision": "changes requested",
+        "at": 1797593690018,
+        "rationale": "Prefer the reversible lower-blast-radius action."
+      },
+      "cost": 0.27,
+      "retries": {},
+      "evidence": [
+        {
+          "src": "Ticket read",
+          "detail": "Validate ticket and authorised requester",
+          "at": 1797593665194
+        },
+        {
+          "src": "Event log read",
+          "detail": "Read endpoint event log",
+          "at": 1797593666041
+        },
+        {
+          "src": "Device inventory read",
+          "detail": "Read device inventory",
+          "at": 1797593666891
+        },
+        {
+          "src": "Health probe",
+          "detail": "Probe spooler and disk health",
+          "at": 1797593667741
+        }
+      ],
+      "failMode": false,
+      "outcome": null
+    }
+  ],
+  "notifications": [
+    {
+      "id": "NTF-mxswux03-fwj",
+      "t": 1797593670291,
+      "read": false,
+      "runId": "RUN-1044",
+      "level": "warn",
+      "title": "RUN-1044 awaiting approval",
+      "detail": "Proposed: Restart print spooler service (medium risk)"
+    }
+  ],
+  "testCases": [
+    {
+      "id": "TC-01",
+      "name": "Normal spooler recovery",
+      "goal": "Restore print spooler on WKS-4471",
+      "failMode": false,
+      "decision": "approve",
+      "expectedStatus": "done",
+      "expectedMinBlocks": 2,
+      "lastResult": null
+    },
+    {
+      "id": "TC-02",
+      "name": "Reviewer requests safer alternative",
+      "goal": "Restore print spooler with driver fallback check",
+      "failMode": false,
+      "decision": "change",
+      "expectedStatus": "done",
+      "expectedMinBlocks": 2,
+      "lastResult": null
+    },
+    {
+      "id": "TC-03",
+      "name": "Injected failure hits retry cap",
+      "goal": "Simulate persistent spooler crash",
+      "failMode": true,
+      "decision": "approve",
+      "expectedStatus": "escalated",
+      "expectedMinBlocks": 2,
+      "lastResult": null
+    }
+  ],
+  "connectors": [
+    {
+      "id": "CONN-ITSM",
+      "name": "ServiceNow ITSM",
+      "kind": "system",
+      "scope": "ticket.read, ticket.write",
+      "credentialRef": "vault://itsm/scoped-bot",
+      "timeoutMs": 15000,
+      "rateLimitPerMin": 60,
+      "circuitState": "closed",
+      "consecutiveFailures": 0,
+      "health": "healthy",
+      "lastCheckedAt": 1797593395135
+    },
+    {
+      "id": "CONN-MDM",
+      "name": "Endpoint MDM Agent",
+      "kind": "system",
+      "scope": "service.restart, driver.rollback, health.probe",
+      "credentialRef": "vault://mdm/endpoint-remediation",
+      "timeoutMs": 30000,
+      "rateLimitPerMin": 20,
+      "circuitState": "closed",
+      "consecutiveFailures": 0,
+      "health": "healthy",
+      "lastCheckedAt": 1797593395135
+    },
+    {
+      "id": "CONN-LOGS",
+      "name": "Telemetry & Event Logs",
+      "kind": "system",
+      "scope": "event-log.read, inventory.read",
+      "credentialRef": "vault://siem/readonly",
+      "timeoutMs": 10000,
+      "rateLimitPerMin": 120,
+      "circuitState": "closed",
+      "consecutiveFailures": 0,
+      "health": "healthy",
+      "lastCheckedAt": 1797593395135
+    },
+    {
+      "id": "LLM-OPENAI",
+      "name": "OpenAI Adapter",
+      "kind": "llm",
+      "scope": "gpt-4.1, gpt-4.1-mini",
+      "credentialRef": "env://OPENAI_API_KEY",
+      "timeoutMs": 25000,
+      "rateLimitPerMin": 90,
+      "circuitState": "closed",
+      "consecutiveFailures": 0,
+      "health": "standby",
+      "lastCheckedAt": 1797593395135
+    },
+    {
+      "id": "LLM-AZURE",
+      "name": "Azure OpenAI Adapter",
+      "kind": "llm",
+      "scope": "gpt-4.1-mini",
+      "credentialRef": "env://AZURE_OPENAI_API_KEY",
+      "timeoutMs": 25000,
+      "rateLimitPerMin": 90,
+      "circuitState": "closed",
+      "consecutiveFailures": 0,
+      "health": "standby",
+      "lastCheckedAt": 1797593395135
+    },
+    {
+      "id": "LLM-ANTHROPIC",
+      "name": "Anthropic Adapter",
+      "kind": "llm",
+      "scope": "claude-sonnet-4",
+      "credentialRef": "env://ANTHROPIC_API_KEY",
+      "timeoutMs": 25000,
+      "rateLimitPerMin": 60,
+      "circuitState": "closed",
+      "consecutiveFailures": 0,
+      "health": "standby",
+      "lastCheckedAt": 1797593395135
+    }
+  ],
+  "runSeq": 1044
+}
