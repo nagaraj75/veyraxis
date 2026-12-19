@@ -169,3 +169,54 @@ test('API enforces agent tool-expansion RBAC, DAG cycle rejection, and environme
   assert.equal(promote.data.workflow.environment, 'staging');
   assert.equal(promote.data.deployment.environment, 'staging');
 });
+
+test('UI script renders all 9 views including Demo & Deck without runtime errors', async () => {
+  const fs = require('node:fs');
+  const vm = require('node:vm');
+  const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
+  const match = html.match(/<script>([\s\S]*)<\/script>/);
+  assert.ok(match, 'index.html script block found');
+
+  await invokeRoute('POST', '/api/reset', {}, 'a.okafor@ops');
+  const stateRes = await invokeRoute('GET', '/api/state', undefined, 'a.okafor@ops');
+  assert.equal(stateRes.status, 200);
+
+  const elements = new Map();
+  const getEl = (id) => {
+    if (!elements.has(id)) elements.set(id, { id, innerHTML: '', textContent: '', value: '', classList: { add() {}, remove() {} } });
+    return elements.get(id);
+  };
+  const sandbox = {
+    console, Math, Date, JSON, Number, String, Array, Object, Boolean, Set, Map, RegExp, Error, Promise,
+    encodeURIComponent, decodeURIComponent, encodeURI,
+    localStorage: { getItem: () => null, setItem: () => {} },
+    document: {
+      getElementById: getEl,
+      addEventListener: () => {}
+    },
+    fetch: async () => ({ ok: true, json: async () => stateRes.data }),
+    setTimeout: () => 0,
+    clearTimeout: () => {},
+    setInterval: () => 0,
+    clearInterval: () => {}
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(match[1], sandbox, { filename: 'index.html' });
+
+  sandbox.applyServerState(stateRes.data);
+  const renderView = vm.runInContext('(v, opts) => { if (opts && opts.current !== undefined) S.current = opts.current; if (opts && opts.deckMode) S.deckMode = opts.deckMode; S.view = v; render(); return { nav: $("nav").innerHTML, view: $("view").innerHTML }; }', sandbox);
+
+  const viewsToTest = ['run', 'studio', 'registry', 'policy', 'timeline', 'metrics', 'integrations', 'demo', 'limits'];
+  for (const v of viewsToTest) {
+    const out = renderView(v);
+    assert.ok(out.view.length > 50, `View "${v}" rendered non-empty HTML`);
+  }
+
+  // Also test runLive and demo grid mode
+  const runLiveOut = renderView('run', { current: stateRes.data.runs[0] });
+  assert.ok(runLiveOut.view.includes(stateRes.data.runs[0].id));
+
+  const demoGridOut = renderView('demo', { deckMode: 'grid' });
+  assert.ok(demoGridOut.nav.includes('data-nav="demo"'), 'Demo & Deck nav item is present');
+  assert.ok(demoGridOut.view.includes('Adaptive%20Agent%20Orchestration'), 'Slide images rendered in Demo view');
+});

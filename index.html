@@ -442,33 +442,6 @@ function runStart(){
         </table>
       </div>
     </div>
-    <div class="grid2" style="align-items:start">
-      <div class="card">
-        <div class="card-h"><h2>Model &amp; provider usage</h2><span class="tiny muted">${S.agents.length} configured agents</span></div>
-        <div class="scroll-x">
-          <table>
-            <thead><tr><th>Provider / Model</th><th>Agents</th><th>Estimated task spend</th></tr></thead>
-            <tbody>
-              ${Object.entries(S.agents.reduce((acc,a)=>{const k=a.provider+' · '+a.model;acc[k]=(acc[k]||0)+1;return acc;},{})).map(([k,cnt])=>{
-                const spend = runs.reduce((s,r)=>s+r.plan.filter(t=>t.status==='done' && r.agentSnapshot && r.agentSnapshot[t.agent] && (r.agentSnapshot[t.agent].provider+' · '+r.agentSnapshot[t.agent].model)===k).reduce((x,t)=>x+(t.cost||0),0),0);
-                return `<tr><td class="tiny mono">${esc(k)}</td><td class="mono">${cnt}</td><td class="mono">${money(spend)}</td></tr>`;
-              }).join('')}
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-h"><h2>Enterprise RBAC matrix</h2><span class="tiny muted">${Object.keys(S.roles||{}).length} roles</span></div>
-        <div class="scroll-x">
-          <table>
-            <thead><tr><th>Role</th><th>Permissions</th></tr></thead>
-            <tbody>
-              ${Object.values(S.roles||{}).map(r=>`<tr><td class="tiny" style="font-weight:500">${esc(r.label)}</td><td class="tiny">${(r.permissions||[]).map(p=>`<span class="tag" style="margin:1px 2px">${esc(p)}</span>`).join('')}</td></tr>`).join('')}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
   </div>`;
 }
 
