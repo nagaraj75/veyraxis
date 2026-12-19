@@ -204,6 +204,9 @@ test('UI script renders all 9 views including Demo & Deck without runtime errors
   vm.runInContext(match[1], sandbox, { filename: 'index.html' });
 
   sandbox.applyServerState(stateRes.data);
+  const getInitialView = vm.runInContext('() => S.view', sandbox);
+  assert.equal(getInitialView(), 'demo', 'Default landing view should be demo');
+
   const renderView = vm.runInContext('(v, opts) => { if (opts && opts.current !== undefined) S.current = opts.current; if (opts && opts.deckMode) S.deckMode = opts.deckMode; S.view = v; render(); return { nav: $("nav").innerHTML, view: $("view").innerHTML }; }', sandbox);
 
   const viewsToTest = ['run', 'studio', 'registry', 'policy', 'timeline', 'metrics', 'integrations', 'demo', 'limits'];
@@ -218,5 +221,6 @@ test('UI script renders all 9 views including Demo & Deck without runtime errors
 
   const demoGridOut = renderView('demo', { deckMode: 'grid' });
   assert.ok(demoGridOut.nav.includes('data-nav="demo"'), 'Demo & Deck nav item is present');
+  assert.ok(demoGridOut.nav.indexOf('Overview / Showcase') >= 0 && demoGridOut.nav.indexOf('Overview / Showcase') < demoGridOut.nav.indexOf('Control plane'), 'Overview / Showcase section appears before Control plane');
   assert.ok(demoGridOut.view.includes('Adaptive%20Agent%20Orchestration'), 'Slide images rendered in Demo view');
 });

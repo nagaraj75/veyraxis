@@ -229,7 +229,7 @@ const MODES = [
 ];
 
 const S = {
-  view:'run',
+  view:'demo',
   workflow:null,
   workflows:[],
   activeWorkflowId:null,
@@ -319,16 +319,20 @@ async function api(method, path, body){
 /* =========================================================
    NAV
    ========================================================= */
-const NAV = [
-  {id:'run',label:'Run',hint:'Execute and approve'},
-  {id:'studio',label:'Workflow Studio',hint:'Stages and autonomy'},
-  {id:'registry',label:'Agent Registry',hint:'Profiles and versions'},
-  {id:'policy',label:'Policy & Guardrails',hint:'Runtime enforcement'},
-  {id:'timeline',label:'Run Timeline',hint:'Audit and evidence'},
-  {id:'metrics',label:'Metrics',hint:'Outcomes and cost'},
-  {id:'integrations',label:'Integrations',hint:'Connectors & LLM'},
-  {id:'demo',label:'Demo & Deck',hint:'MVP demo & 15 slides'},
-  {id:'limits',label:'Scope & Limits',hint:'Residual risk'}
+const NAV_SECTIONS = [
+  { label:'Overview / Showcase', items:[
+    {id:'demo',label:'Demo & Deck',hint:'MVP demo & 15 slides'},
+    {id:'limits',label:'Scope & Limits',hint:'Residual risk'}
+  ]},
+  { label:'Control plane', items:[
+    {id:'run',label:'Run',hint:'Execute and approve'},
+    {id:'studio',label:'Workflow Studio',hint:'Stages and autonomy'},
+    {id:'registry',label:'Agent Registry',hint:'Profiles and versions'},
+    {id:'policy',label:'Policy & Guardrails',hint:'Runtime enforcement'},
+    {id:'timeline',label:'Run Timeline',hint:'Audit and evidence'},
+    {id:'metrics',label:'Metrics',hint:'Outcomes and cost'},
+    {id:'integrations',label:'Integrations',hint:'Connectors & LLM'}
+  ]}
 ];
 
 const TITLES = {
@@ -362,8 +366,11 @@ const SLIDES = [
 ];
 
 function renderNav(){
-  $('nav').innerHTML = '<div class="nav-sec"><span>Control plane</span>' +
-    NAV.map(n=>`<button class="nav-btn ${S.view===n.id?'on':''}" data-nav="${n.id}">${n.label}<span class="nh">${n.hint}</span></button>`).join('') + '</div>';
+  $('nav').innerHTML = NAV_SECTIONS.map(sec =>
+    `<div class="nav-sec"><span>${sec.label}</span>` +
+    sec.items.map(n=>`<button class="nav-btn ${S.view===n.id?'on':''}" data-nav="${n.id}">${n.label}<span class="nh">${n.hint}</span></button>`).join('') +
+    '</div>'
+  ).join('');
   const wf = S.workflow;
   $('wfchip').innerHTML = `<b>${esc(wf.name)}</b><em>${wf.version}${wf.draft?' \u00b7 draft':''}</em>`;
   if(S.users.length){
